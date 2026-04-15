@@ -1,4 +1,6 @@
-import { FC } from "react";
+"use client"
+
+import { FC, useTransition } from "react";
 
 import {
   CATEGORIES_PER_PAGE,
@@ -18,13 +20,14 @@ import DeleteProductButton from "@/app/[locale]/admin/menu-items/DeleteProductBu
 import DeleteOrderButton from "@/app/[locale]/admin/orders/_components/DeleteOrderButton";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
+import { useRouter } from "next/navigation";
 
 interface AdminTableProps {
   data: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
   columns: Array<{ key: string; name: string }>;
   pageNumber: string;
   totalCount: number;
-  type: "users" | "categories" | "menuItems" | "orders";
+  type: "users" | "categories" | "menu-items" | "orders";
 }
 
 const AdminTable: FC<AdminTableProps> = ({
@@ -35,13 +38,25 @@ const AdminTable: FC<AdminTableProps> = ({
   type,
 }) => {
   const t = useTranslations("admin");
+  const router = useRouter();
+  const [, startTransition] = useTransition();
+  const currentPage = parseInt(pageNumber);
+
+  const itemsPerPage =
+    type === "users"
+      ? USERS_PER_PAGE
+      : type === "categories"
+        ? CATEGORIES_PER_PAGE
+        : type === "menu-items"
+          ? PRODUCTS_PER_PAGE
+          : ORDERS_PER_PAGE;
 
   const pages =
     type === "users"
       ? Math.ceil(totalCount / USERS_PER_PAGE)
       : type === "categories"
         ? Math.ceil(totalCount / CATEGORIES_PER_PAGE)
-        : type === "menuItems"
+        : type === "menu-items"
           ? Math.ceil(totalCount / PRODUCTS_PER_PAGE)
           : Math.ceil(totalCount / ORDERS_PER_PAGE);
 
@@ -51,10 +66,21 @@ const AdminTable: FC<AdminTableProps> = ({
         return t("adminTable.createUser");
       case "categories":
         return t("adminTable.createCategory");
-      case "menuItems":
+      case "menu-items":
         return t("adminTable.createProduct");
       default:
         return "";
+    }
+  };
+
+    const handleDeleteSuccess = () => {
+    const isLastItemOnPage = data.length === 1;
+    if (isLastItemOnPage && currentPage > 1) {
+      router.push(`/admin/${type}?pageNumber=${currentPage - 1}`);
+    } else {
+      startTransition(() => {
+        router.refresh();
+      });
     }
   };
 
@@ -109,16 +135,7 @@ const AdminTable: FC<AdminTableProps> = ({
                         className="border-b border-gray-500 odd:bg-red-50 even:bg-white hover:bg-red-100 transition-colors"
                       >
                         <td className="p-3">
-                          {(parseInt(pageNumber) - 1) *
-                            (type === "users"
-                              ? USERS_PER_PAGE
-                              : type === "categories"
-                                ? CATEGORIES_PER_PAGE
-                                : type === "menuItems"
-                                  ? PRODUCTS_PER_PAGE
-                                  : ORDERS_PER_PAGE) +
-                            index +
-                            1}
+                         {(currentPage - 1) * itemsPerPage + index + 1}
                         </td>
                         {columns.map((column) => {
                           const value = item[column.key];
@@ -183,14 +200,14 @@ const AdminTable: FC<AdminTableProps> = ({
 
                             {type === "users" ? (
                               item.role !== UserRole.ADMIN && (
-                                <DeleteUserButton userId={item.id} />
+                                <DeleteUserButton userId={item.id} onSuccess={handleDeleteSuccess} />
                               )
                             ) : type === "categories" ? (
-                              <DeleteCategoryButton categoryId={item.id} />
-                            ) : type === "menuItems" ? (
-                              <DeleteProductButton productId={item.id} />
+                              <DeleteCategoryButton categoryId={item.id} onSuccess={handleDeleteSuccess} />
+                            ) : type === "menu-items" ? (
+                              <DeleteProductButton productId={item.id} onSuccess={handleDeleteSuccess} />
                             ) : (
-                              <DeleteOrderButton orderId={item.id} />
+                              <DeleteOrderButton orderId={item.id} onSuccess={handleDeleteSuccess} />
                             )}
                           </div>
                         </td>
@@ -207,7 +224,7 @@ const AdminTable: FC<AdminTableProps> = ({
               />
             </>
           ) : (
-            <div className="flex items-center justify-center flex-col text-center">
+            <div className="absolute inset-0 top-1/2 start-1/2 -translate-y-1/2 -translate-x-1/2 max-w-xs mt-12">
               <LottieHandler
                 type="empty"
                 message={`${t("adminTable.noDataFound")} ${t(`tabs.${type}`)}`}

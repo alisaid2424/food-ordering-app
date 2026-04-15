@@ -27,7 +27,7 @@ const MenuItemsPage = async ({ searchParams }: MenuItemsPageProps) => {
       columns={columns}
       pageNumber={pageNumber}
       totalCount={count}
-      type="menuItems"
+      type="menu-items"
     />
   );
 };

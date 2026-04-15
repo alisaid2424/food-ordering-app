@@ -203,14 +203,13 @@ export const deleteProduct = async (id: string, locale: string = "en") => {
     revalidatePath(`/${locale}${routes.home}`);
 
     return {
-      status: 200,
+      success: true,
       message: t("deleteProductSucess"),
     };
   } catch (error) {
-    console.error(error);
     return {
-      status: 500,
-      message: t("internalServerError"),
+      success: false,
+      message: error instanceof Error ? error.message :  t("internalServerError"),
     };
   }
 };
