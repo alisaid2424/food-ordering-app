@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import ButtonSpinner from "@/components/ButtonSpinner";
 import Input from "@/components/forms/Input";
 import { Category } from "@prisma/client";
-import { useState } from "react";
+import { useTransition } from "react";
 import {
   UpdateCategorySchema,
   UpdateCategoryType,
@@ -25,7 +25,7 @@ const EditCategoryForm = ({ category }: EditCategoryFormProps) => {
   const locale = useLocale();
   const validation = useTranslations("validation");
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const {
     register,
@@ -43,25 +43,24 @@ const EditCategoryForm = ({ category }: EditCategoryFormProps) => {
     },
   });
 
-  const formSubmitHandler: SubmitHandler<UpdateCategoryType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
-
-      const res = await updateCategory(data, locale);
-      if (res.status && res.message) {
-        if (res.status === 200) {
-          toast.success(res.message);
-          router.push(`${routes.categories}?pageNumber=1`);
-        } else {
-          toast.error(res.message);
+  const formSubmitHandler: SubmitHandler<UpdateCategoryType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await updateCategory(data, locale);
+        if (res.status && res.message) {
+          if (res.status === 200) {
+            toast.success(res.message);
+            router.push(`${routes.categories}?pageNumber=1`);
+          } else {
+            toast.error(res.message);
+          }
         }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   return (
@@ -90,7 +89,7 @@ const EditCategoryForm = ({ category }: EditCategoryFormProps) => {
           type="text"
           register={register}
           error={errors.name?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("name.placeholder")}
           label={t("name.label")}
         />
@@ -100,7 +99,7 @@ const EditCategoryForm = ({ category }: EditCategoryFormProps) => {
           type="textarea"
           register={register}
           error={errors.description?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("description.placeholder")}
           label={t("description.label")}
           isTextArea={true}
@@ -108,10 +107,10 @@ const EditCategoryForm = ({ category }: EditCategoryFormProps) => {
 
         <button
           type="submit"
-          disabled={isLoading}
-          className="text-lg italic text-white bg-red-500 hover:bg-red-600 p-2 rounded-lg font-bold transition-all duration-300 disabled:opacity-50"
+          disabled={isPending}
+          className="text-lg italic text-white bg-red-500 hover:bg-red-600 p-2 rounded-lg font-bold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isLoading ? <ButtonSpinner /> : t("submit")}
+          {isPending ? <ButtonSpinner /> : t("submit")}
         </button>
       </div>
     </form>

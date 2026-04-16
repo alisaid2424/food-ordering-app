@@ -2,7 +2,7 @@
 
 import { useForm, useFieldArray, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useTransition } from "react";
 import { toast } from "react-toastify";
 import Input from "@/components/forms/Input";
 import ButtonSpinner from "@/components/ButtonSpinner";
@@ -32,7 +32,7 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
   const router = useRouter();
   const locale = useLocale();
   const validation = useTranslations("validation");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
   const {
     register,
@@ -68,27 +68,24 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
     name: "extras",
   });
 
-  const formSubmitHandler: SubmitHandler<CreateProductType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
-
-      console.log(data);
-
-      const res = await addNewProduct(data, locale);
-      if (res.status && res.message) {
-        if (res.status === 201) {
-          toast.success(res.message);
-          router.push(`${routes.menuItems}?pageNumber=1`);
-        } else {
-          toast.error(res.message);
+  const formSubmitHandler: SubmitHandler<CreateProductType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await addNewProduct(data, locale);
+        if (res.status && res.message) {
+          if (res.status === 201) {
+            toast.success(res.message);
+            router.push(`${routes.menuItems}?pageNumber=1`);
+          } else {
+            toast.error(res.message);
+          }
         }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   return (
@@ -111,7 +108,7 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
           type="text"
           register={register}
           error={errors.name?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("name.placeholder")}
         />
 
@@ -121,7 +118,7 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
           type="textarea"
           register={register}
           error={errors.description?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("description.placeholder")}
           isTextArea={true}
         />
@@ -132,7 +129,7 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
           type="number"
           register={register}
           error={errors.basePrice?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("basePrice.placeholder")}
         />
 
@@ -150,7 +147,7 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
               })),
             ]}
             error={errors.categoryId?.message}
-            disabled={isLoading}
+            disabled={isPending}
           />
         </div>
 
@@ -176,10 +173,10 @@ const AddProductForm = ({ categories }: AddProductFormProps) => {
 
         <button
           type="submit"
-          disabled={isLoading}
-          className="text-lg italic text-white bg-red-500 hover:bg-red-600 p-2 rounded-lg font-bold transition-all duration-300 disabled:opacity-50"
+          disabled={isPending}
+          className="text-lg italic text-white bg-red-500 hover:bg-red-600 p-2 rounded-lg font-bold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isLoading ? <ButtonSpinner /> : t("submit")}
+          {isPending ? <ButtonSpinner /> : t("submit")}
         </button>
       </div>
     </form>

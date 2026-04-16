@@ -3,7 +3,7 @@
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Session } from "next-auth";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Input from "./Input";
 import ButtonSpinner from "../ButtonSpinner";
 import { TUpdateUserType, UpdateUserSchema } from "@/utils/validationShemas";
@@ -22,7 +22,7 @@ interface EditUserFormProps {
 
 const EditUserForm = ({ user }: EditUserFormProps) => {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [isAdmin, setIsAdmin] = useState(user.role === UserRole.ADMIN);
   const session = useSession();
   const locale = useLocale();
@@ -50,29 +50,28 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
     },
   });
 
-  const formSubmitHandler: SubmitHandler<TUpdateUserType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
-
-      const res = await updateProfile(data, locale);
-      if (res.status && res.message) {
-        if (res.status === 200) {
-          if (session.data?.user.role === UserRole.ADMIN) {
-            router.push(`${routes.users}?pageNumber=1`);
+  const formSubmitHandler: SubmitHandler<TUpdateUserType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await updateProfile(data, locale);
+        if (res.status && res.message) {
+          if (res.status === 200) {
+            if (session.data?.user.role === UserRole.ADMIN) {
+              router.push(`${routes.users}?pageNumber=1`);
+            } else {
+              router.push(routes.profile);
+            }
+            toast.success(res.message);
           } else {
-            router.push(routes.profile);
+            toast.error(res.message);
           }
-          toast.success(res.message);
-        } else {
-          toast.error(res.message);
         }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   const handleToggleIsAdmin = () => {
@@ -99,7 +98,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
           type="text"
           register={register}
           error={errors.name?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("name.label")}
           placeholder={t("name.placeholder")}
         />
@@ -119,7 +118,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
           type="text"
           register={register}
           error={errors.phone?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("phone.label")}
           placeholder={t("phone.placeholder")}
         />
@@ -129,7 +128,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
           type="text"
           register={register}
           error={errors.streetAddress?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("address.label")}
           placeholder={t("address.placeholder")}
         />
@@ -139,7 +138,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
           type="text"
           register={register}
           error={errors.postalCode?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("postalCode.label")}
           placeholder={t("postalCode.placeholder")}
         />
@@ -149,7 +148,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
           type="text"
           register={register}
           error={errors.city?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("city.label")}
           placeholder={t("city.placeholder")}
         />
@@ -159,7 +158,7 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
           type="text"
           register={register}
           error={errors.country?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("country.label")}
           placeholder={t("country.placeholder")}
         />
@@ -178,10 +177,10 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
 
         <button
           type="submit"
-          disabled={isLoading}
-          className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed w-full"
+          disabled={isPending}
+          className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full"
         >
-          {isLoading ? <ButtonSpinner /> : t("save")}
+          {isPending ? <ButtonSpinner /> : t("save")}
         </button>
       </div>
     </form>

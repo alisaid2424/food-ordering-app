@@ -11,7 +11,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { useSession } from "next-auth/react";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useTransition } from "react";
 import { toast } from "react-toastify";
 
 interface CheckoutFormProps {
@@ -26,69 +26,68 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
   const elements = useElements();
   const locale = useLocale();
   const trans = useTranslations("messages");
-  const [loading, setLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
 
-  const handleSubmit = async (event: React.FormEvent) => {
+  const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
 
     if (!stripe || !elements) return;
 
-    try {
-      setLoading(true);
+    startTransition(async () => {
+      try {
+        // Validate form
+        const { error: submitError } = await elements.submit();
+        if (submitError) {
+          console.error(submitError.message);
+          return;
+        }
 
-      // Validate form
-      const { error: submitError } = await elements.submit();
-      if (submitError) {
-        console.error(submitError.message);
-        return;
+        // Create payment intent
+        const res = await fetch("/api/create-intent", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount }),
+        });
+
+        const responseData = await res.json();
+
+        let orderRes: Order | null = null;
+
+        if (!res.ok || !responseData.clientSecret) {
+          toast.error(trans("paymentCreationFailed"));
+          return;
+        } else {
+          // create order
+          orderRes = (await createOrder()) as Order;
+
+          if (!orderRes) return;
+
+          //send email
+          await sendEmail(orderRes);
+          toast.success(trans("paymentSuccessWithEmail"));
+        }
+
+        const clientSecret = responseData.clientSecret;
+
+        // Confirm payment
+        const result = await stripe.confirmPayment({
+          clientSecret,
+          elements,
+          confirmParams: {
+            return_url: `${DOMAIN}/${locale}/payment-confirm?orderId=${orderRes.id}`,
+          },
+        });
+
+        if (result.error) {
+          toast.error(result.error.message);
+          return;
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : trans("unexpectedError"),
+        );
       }
-
-      // Create payment intent
-      const res = await fetch("/api/create-intent", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount }),
-      });
-
-      const responseData = await res.json();
-
-      let orderRes: Order | null = null;
-
-      if (!res.ok || !responseData.clientSecret) {
-        toast.error(trans("paymentCreationFailed"));
-        return;
-      } else {
-        // create order
-        orderRes = (await createOrder()) as Order;
-
-        if (!orderRes) return;
-
-        //send email
-        await sendEmail(orderRes);
-        toast.success(trans("paymentSuccessWithEmail"));
-      }
-
-      const clientSecret = responseData.clientSecret;
-
-      // Confirm payment
-      const result = await stripe.confirmPayment({
-        clientSecret,
-        elements,
-        confirmParams: {
-          return_url: `${DOMAIN}/${locale}/payment-confirm?orderId=${orderRes.id}`,
-        },
-      });
-
-      if (result.error) {
-        toast.error(result.error.message);
-        return;
-      }
-    } catch (error) {
-      console.error("Unexpected error:", error);
-      toast.error(trans("unexpectedError"));
-    } finally {
-      setLoading(false);
-    }
+    });
   };
 
   const createOrder = async () => {
@@ -162,10 +161,10 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
 
       <button
         type="submit"
-        disabled={loading}
-        className="w-full mt-5 bg-red-500 text-white rounded-md py-3 text-lg hover:bg-red-600 transition-colors"
+        disabled={isPending}
+        className="w-full mt-5 bg-red-500 text-white rounded-md py-3 text-lg disabled:cursor-not-allowed disabled:opacity-55 hover:bg-red-600 transition-colors"
       >
-        {loading ? <ButtonSpinner /> : "Submit"}
+        {isPending ? <ButtonSpinner /> : "Submit"}
       </button>
     </form>
   );

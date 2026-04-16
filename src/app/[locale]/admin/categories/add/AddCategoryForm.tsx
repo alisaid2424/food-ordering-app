@@ -2,8 +2,7 @@
 
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
-import { useState } from "react";
+import { useTransition } from "react";
 import { toast } from "react-toastify";
 import Input from "@/components/forms/Input";
 import ButtonSpinner from "@/components/ButtonSpinner";
@@ -20,7 +19,7 @@ import { useRouter } from "@/i18n/navigation";
 const AddCategoryForm = () => {
   const t = useTranslations("admin.categories.addCategory.form");
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const locale = useLocale();
   const validation = useTranslations("validation");
 
@@ -34,25 +33,24 @@ const AddCategoryForm = () => {
     resolver: zodResolver(CreateCategorySchema(validation)),
   });
 
-  const formSubmitHandler: SubmitHandler<CreateCategoryType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
-
-      const res = await addCategory(data, locale);
-      if (res.status && res.message) {
-        if (res.status === 201) {
-          toast.success(res.message);
-          router.push(`${routes.categories}?pageNumber=1`);
-        } else {
-          toast.error(res.message);
+  const formSubmitHandler: SubmitHandler<CreateCategoryType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await addCategory(data, locale);
+        if (res.status && res.message) {
+          if (res.status === 201) {
+            toast.success(res.message);
+            router.push(`${routes.categories}?pageNumber=1`);
+          } else {
+            toast.error(res.message);
+          }
         }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   return (
@@ -74,7 +72,7 @@ const AddCategoryForm = () => {
           type="text"
           register={register}
           error={errors.name?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("name.placeholder")}
           label={t("name.label")}
         />
@@ -84,7 +82,7 @@ const AddCategoryForm = () => {
           type="textarea"
           register={register}
           error={errors.description?.message}
-          disabled={isLoading}
+          disabled={isPending}
           placeholder={t("description.placeholder")}
           label={t("description.label")}
           isTextArea={true}
@@ -92,10 +90,10 @@ const AddCategoryForm = () => {
 
         <button
           type="submit"
-          disabled={isLoading}
-          className="text-lg italic text-white bg-red-500 hover:bg-red-600 p-2 rounded-lg font-bold transition-all duration-300 disabled:opacity-50"
+          disabled={isPending}
+          className="text-lg italic text-white bg-red-500 hover:bg-red-600 p-2 rounded-lg font-bold transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {isLoading ? <ButtonSpinner /> : t("submit")}
+          {isPending ? <ButtonSpinner /> : t("submit")}
         </button>
       </div>
     </form>

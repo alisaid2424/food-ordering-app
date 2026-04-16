@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { LoginSchema, TLoginType } from "@/utils/validationShemas";
 import ButtonSpinner from "@/components/ButtonSpinner";
-import { useState } from "react";
+import { useTransition } from "react";
 import { toast } from "react-toastify";
 import Input from "@/components/forms/Input";
 import { signIn } from "next-auth/react";
@@ -11,7 +11,6 @@ import routes from "@/utils/routes";
 import { useRouter } from "@/i18n/navigation";
 import { useLocale, useTranslations } from "next-intl";
 
-// Define props type
 type SignInFormProps = {
   t: {
     emailLabel: string;
@@ -26,10 +25,9 @@ type SignInFormProps = {
 const SignInForm = ({ t }: SignInFormProps) => {
   const router = useRouter();
   const locale = useLocale();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const validation = useTranslations("validation");
 
-  // Initialize react-hook-form
   const {
     register,
     handleSubmit,
@@ -39,35 +37,34 @@ const SignInForm = ({ t }: SignInFormProps) => {
     resolver: zodResolver(LoginSchema(validation)),
   });
 
-  const formSubmitHandler: SubmitHandler<TLoginType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
+  const formSubmitHandler: SubmitHandler<TLoginType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await signIn("credentials", {
+          email: data.email,
+          password: data.password,
+          locale,
+          redirect: false,
+        });
 
-      const res = await signIn("credentials", {
-        email: data.email,
-        password: data.password,
-        locale,
-        redirect: false,
-      });
-
-      if (res?.error) {
-        const responseError = JSON.parse(res?.error).responseError;
-        if (responseError) {
-          toast.error(responseError);
+        if (res?.error) {
+          const responseError = JSON.parse(res?.error).responseError;
+          if (responseError) {
+            toast.error(responseError);
+          }
         }
-      }
-      if (res?.ok) {
-        toast.success(t.loginSuccessful);
+        if (res?.ok) {
+          toast.success(t.loginSuccessful);
 
-        router.replace(`${routes.profile}`);
-        router.refresh();
+          router.replace(`${routes.profile}`);
+          router.refresh();
+        }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   return (
@@ -80,7 +77,7 @@ const SignInForm = ({ t }: SignInFormProps) => {
         type="email"
         register={register}
         error={errors.email?.message}
-        disabled={isLoading}
+        disabled={isPending}
         label={t.emailLabel}
         placeholder={t.emailPlaceholder}
       />
@@ -89,16 +86,16 @@ const SignInForm = ({ t }: SignInFormProps) => {
         type="password"
         register={register}
         error={errors.password?.message}
-        disabled={isLoading}
+        disabled={isPending}
         label={t.passwordLabel}
         placeholder={t.passwordPlaceholder}
       />
       <button
         type="submit"
-        disabled={isLoading}
-        className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed w-full"
+        disabled={isPending}
+        className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full"
       >
-        {isLoading ? <ButtonSpinner /> : t.submit}
+        {isPending ? <ButtonSpinner /> : t.submit}
       </button>
     </form>
   );

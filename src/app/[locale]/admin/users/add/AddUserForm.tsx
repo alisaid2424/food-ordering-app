@@ -2,7 +2,7 @@
 
 import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import { toast } from "react-toastify";
 import Input from "@/components/forms/Input";
 import ButtonSpinner from "@/components/ButtonSpinner";
@@ -21,7 +21,7 @@ import { useRouter } from "@/i18n/navigation";
 const AddUserForm = () => {
   const router = useRouter();
   const locale = useLocale();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const [isAdmin, setIsAdmin] = useState(false);
   const session = useSession();
   const t = useTranslations("profile.form");
@@ -37,25 +37,24 @@ const AddUserForm = () => {
     resolver: zodResolver(CreateNewUserSchema(validation)),
   });
 
-  const formSubmitHandler: SubmitHandler<CreateNewUserType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
-
-      const res = await CreateNewUser(data, locale);
-      if (res.status && res.message) {
-        if (res.status === 201) {
-          toast.success(res.message);
-          router.push(`${routes.users}?pageNumber=1`);
-        } else {
-          toast.error(res.message);
+  const formSubmitHandler: SubmitHandler<CreateNewUserType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await CreateNewUser(data, locale);
+        if (res.status && res.message) {
+          if (res.status === 201) {
+            toast.success(res.message);
+            router.push(`${routes.users}?pageNumber=1`);
+          } else {
+            toast.error(res.message);
+          }
         }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   const handleToggleIsAdmin = () => {
@@ -82,7 +81,7 @@ const AddUserForm = () => {
           type="text"
           register={register}
           error={errors.name?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("name.label")}
           placeholder={t("name.placeholder")}
         />
@@ -92,7 +91,7 @@ const AddUserForm = () => {
           type="email"
           register={register}
           error={errors.email?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("email.label")}
           placeholder={t("email.placeholder")}
         />
@@ -102,7 +101,7 @@ const AddUserForm = () => {
           type="password"
           register={register}
           error={errors.password?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("password.label")}
           placeholder={t("password.placeholder")}
         />
@@ -112,7 +111,7 @@ const AddUserForm = () => {
           type="text"
           register={register}
           error={errors.phone?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("phone.label")}
           placeholder={t("phone.placeholder")}
         />
@@ -122,7 +121,7 @@ const AddUserForm = () => {
           type="text"
           register={register}
           error={errors.streetAddress?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("address.label")}
           placeholder={t("address.placeholder")}
         />
@@ -132,7 +131,7 @@ const AddUserForm = () => {
           type="text"
           register={register}
           error={errors.postalCode?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("postalCode.label")}
           placeholder={t("postalCode.placeholder")}
         />
@@ -142,7 +141,7 @@ const AddUserForm = () => {
           type="text"
           register={register}
           error={errors.city?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("city.label")}
           placeholder={t("city.placeholder")}
         />
@@ -152,7 +151,7 @@ const AddUserForm = () => {
           type="text"
           register={register}
           error={errors.country?.message}
-          disabled={isLoading}
+          disabled={isPending}
           label={t("country.label")}
           placeholder={t("country.placeholder")}
         />
@@ -171,10 +170,10 @@ const AddUserForm = () => {
 
         <button
           type="submit"
-          disabled={isLoading}
-          className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed w-full"
+          disabled={isPending}
+          className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full"
         >
-          {isLoading ? <ButtonSpinner /> : t("save")}
+          {isPending ? <ButtonSpinner /> : t("save")}
         </button>
       </div>
     </form>

@@ -3,7 +3,7 @@ import { useForm, SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { RegisterSchema, TRegisterType } from "@/utils/validationShemas";
 import ButtonSpinner from "@/components/ButtonSpinner";
-import { useState } from "react";
+import { useTransition } from "react";
 import { toast } from "react-toastify";
 import Input from "@/components/forms/Input";
 import routes from "@/utils/routes";
@@ -28,10 +28,9 @@ type SignUpFormProps = {
 const SignUpForm = ({ t }: SignUpFormProps) => {
   const router = useRouter();
   const locale = useLocale();
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPending, startTransition] = useTransition();
   const validation = useTranslations("validation");
 
-  // Initialize react-hook-form
   const {
     register,
     handleSubmit,
@@ -41,25 +40,24 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
     resolver: zodResolver(RegisterSchema(validation)),
   });
 
-  const formSubmitHandler: SubmitHandler<TRegisterType> = async (data) => {
-    if (isLoading) return;
-    try {
-      setIsLoading(true);
-
-      const res = await SignUpAction(data, locale);
-      if (res.status && res.message) {
-        if (res.status === 201) {
-          toast.success(res.message);
-          router.replace(routes.login);
-        } else {
-          toast.error(res.message);
+  const formSubmitHandler: SubmitHandler<TRegisterType> = (data) => {
+    startTransition(async () => {
+      try {
+        const res = await SignUpAction(data, locale);
+        if (res.status && res.message) {
+          if (res.status === 201) {
+            toast.success(res.message);
+            router.replace(routes.login);
+          } else {
+            toast.error(res.message);
+          }
         }
+      } catch (error) {
+        toast.error(
+          error instanceof Error ? error.message : "Something went wrong",
+        );
       }
-    } catch (error) {
-      console.log(error);
-    } finally {
-      setIsLoading(false);
-    }
+    });
   };
 
   return (
@@ -72,7 +70,7 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
         type="text"
         register={register}
         error={errors.username?.message}
-        disabled={isLoading}
+        disabled={isPending}
         label={t.nameLabel}
         placeholder={t.namePlaceholder}
       />
@@ -82,7 +80,7 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
         type="email"
         register={register}
         error={errors.email?.message}
-        disabled={isLoading}
+        disabled={isPending}
         label={t.emailLabel}
         placeholder={t.emailPlaceholder}
       />
@@ -91,7 +89,7 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
         type="password"
         register={register}
         error={errors.password?.message}
-        disabled={isLoading}
+        disabled={isPending}
         label={t.passwordLabel}
         placeholder={t.passwordPlaceholder}
       />
@@ -101,17 +99,17 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
         type="password"
         register={register}
         error={errors.confirmPassword?.message}
-        disabled={isLoading}
+        disabled={isPending}
         label={t.confirmPasswordLabel}
         placeholder={t.confirmPasswordPlaceholder}
       />
 
       <button
         type="submit"
-        disabled={isLoading}
-        className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed w-full"
+        disabled={isPending}
+        className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full"
       >
-        {isLoading ? <ButtonSpinner /> : t.submit}
+        {isPending ? <ButtonSpinner /> : t.submit}
       </button>
     </form>
   );
