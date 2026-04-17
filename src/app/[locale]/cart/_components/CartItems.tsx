@@ -1,45 +1,27 @@
 "use client";
 
-import Loading from "@/components/Loading";
 import UpdateItemQuantity from "@/components/UpdateItemQuantity";
 import { Link } from "@/i18n/navigation";
-import { removeItemFromCart, selectCartItems } from "@/store/cart/cartSlice";
-import { useAppDispatch, useAppSelector } from "@/store/hook";
+import { useCartStore } from "@/store/cartSlice";
 import { formatCurrency } from "@/utils/formatters";
 import { getDeliveryFee, getSubtotal } from "@/utils/helpers";
 import LottieHandler from "@/utils/LottieHandler";
 import Image from "next/image";
-import { useEffect, useState } from "react";
 
 interface CartItemsProps {
   emptyMessage: string;
 }
 
 const CartItems = ({ emptyMessage }: CartItemsProps) => {
-  const [isMounted, setIsMounted] = useState(false);
-  const cart = useAppSelector(selectCartItems);
-  const dispatch = useAppDispatch();
-  const subtotal = getSubtotal(cart);
-  const deliveryFee = getDeliveryFee(cart);
+  const items = useCartStore((state) => state.items);
+  const removeItemFromCart = useCartStore((state) => state.removeItemFromCart);
+  const subtotal = getSubtotal(items);
+  const deliveryFee = getDeliveryFee(items);
 
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (isMounted) {
-      localStorage.setItem("cartItems", JSON.stringify(cart));
-    }
-  }, [cart, isMounted]);
-
-  if (!isMounted) {
-    return <Loading />;
-  }
-
-  return cart && cart.length > 0 ? (
+  return items && items.length > 0 ? (
     <div className="lg:w-4/6 mx-auto mt-10">
       <ul>
-        {cart.map((item) => (
+        {items.map((item) => (
           <li key={item.id} className="mb-3">
             <div className="flex gap-6 justify-between flex-wrap">
               <div className="flex items-center gap-4 sm:gap-10 basis-2/3 sm:basis-2/4 ">
@@ -88,7 +70,7 @@ const CartItems = ({ emptyMessage }: CartItemsProps) => {
                 </strong>
 
                 <button
-                  onClick={() => dispatch(removeItemFromCart({ id: item?.id }))}
+                  onClick={() => removeItemFromCart(item?.id)}
                   className="text-gray-600 transition hover:text-red-600"
                 >
                   <span className="sr-only">Remove item</span>

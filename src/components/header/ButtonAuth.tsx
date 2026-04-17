@@ -3,10 +3,10 @@
 import routes from "@/utils/routes";
 import { Session } from "next-auth";
 import { signOut } from "next-auth/react";
-import { useAppDispatch } from "@/store/hook";
-import { cleanUpCart } from "@/store/cart/cartSlice";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
+import { useCartStore } from "@/store/cartSlice";
+import { useRouter } from "next/navigation";
 
 interface ButtonAuthProps {
   onSetToggle: React.Dispatch<React.SetStateAction<boolean>>;
@@ -15,13 +15,15 @@ interface ButtonAuthProps {
 
 const ButtonAuth = ({ onSetToggle, session }: ButtonAuthProps) => {
   const trans = useTranslations("navbar");
+  const router = useRouter();
   const pathname = usePathname();
-  const dispatch = useAppDispatch();
+  const cleanUpCart = useCartStore((state) => state.cleanUpCart);
 
-  const handleSignOut = () => {
-    dispatch(cleanUpCart());
-
-    signOut();
+  const handleSignOut = async () => {
+    await signOut({ redirect: false });
+    cleanUpCart();
+    router.push("/");
+    router.refresh();
   };
 
   return (

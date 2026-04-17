@@ -6,10 +6,9 @@ import "./globals.css";
 import Header from "@/components/header/Header";
 import Footer from "@/components/Footer";
 import NextAuthSessionProvider from "@/providers/NextAuthSessionProvider";
-import ReduxProvider from "@/providers/ReduxProvider";
-import {NextIntlClientProvider, hasLocale} from 'next-intl';
-import {notFound} from 'next/navigation';
-import {routing} from '@/i18n/routing';
+import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { notFound } from "next/navigation";
+import { routing } from "@/i18n/routing";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -34,31 +33,31 @@ export const metadata: Metadata = {
 
 interface RootLayoutProps {
   children: React.ReactNode;
-  params: Promise<{locale: string}>;
+  params: Promise<{ locale: string }>;
 }
 
-export default async  function RootLayout({ children ,  params }: RootLayoutProps) {
+export default async function RootLayout({
+  children,
+  params,
+}: RootLayoutProps) {
   // Ensure that the incoming `locale` is valid
-  const {locale} = await params;
+  const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
 
-
   return (
     <NextAuthSessionProvider>
-      <ReduxProvider>
-        <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"} >
-          <body className={locale === "ar" ? cairo.className : roboto.className}>
-            <NextIntlClientProvider>
-              <Header />
-              <ToastContainer theme="colored" position="top-center" />
-              <main className="min-h-[calc(100vh-114px)]">{children}</main>
-              <Footer />
-            </NextIntlClientProvider>
-          </body>
-        </html>
-      </ReduxProvider>
+      <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
+        <body className={locale === "ar" ? cairo.className : roboto.className}>
+          <NextIntlClientProvider>
+            <Header />
+            <ToastContainer theme="colored" position="top-center" />
+            <main className="min-h-[calc(100vh-114px)]">{children}</main>
+            <Footer />
+          </NextIntlClientProvider>
+        </body>
+      </html>
     </NextAuthSessionProvider>
   );
 }

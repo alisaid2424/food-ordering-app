@@ -1,7 +1,6 @@
 import ButtonSpinner from "@/components/ButtonSpinner";
 import { createNewOrder } from "@/server/actions/order";
-import { removeItemFromCart, selectCartItems } from "@/store/cart/cartSlice";
-import { useAppDispatch, useAppSelector } from "@/store/hook";
+import { useCartStore } from "@/store/cartSlice";
 import { DOMAIN } from "@/utils/constants";
 import { Order } from "@prisma/client";
 import {
@@ -19,8 +18,8 @@ interface CheckoutFormProps {
 }
 
 const CheckoutForm = ({ amount }: CheckoutFormProps) => {
-  const dispatch = useAppDispatch();
-  const cart = useAppSelector(selectCartItems);
+  const items = useCartStore((state) => state.items);
+  const cleanUpCart = useCartStore((state) => state.cleanUpCart);
   const session = useSession();
   const stripe = useStripe();
   const elements = useElements();
@@ -96,7 +95,7 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
       return;
     }
 
-    const productItems = cart?.map((item) => ({
+    const productItems = items?.map((item) => ({
       productId: item.id,
       quantity: item.quantity ?? 1,
       size: item.size,
@@ -119,8 +118,8 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
     try {
       const result = await createNewOrder(orderData, locale);
       if (result.status === 201) {
-        cart.forEach((item) => dispatch(removeItemFromCart({ id: item?.id })));
-        localStorage.removeItem("cartItems");
+        cleanUpCart();
+
         toast.success(result.message);
 
         return result.order;
@@ -129,7 +128,7 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
       }
     } catch (err) {
       console.error("Order creation failed:", err);
-      alert(trans("orderFailed"));
+      toast.error(trans("orderFailed"));
     }
   };
 

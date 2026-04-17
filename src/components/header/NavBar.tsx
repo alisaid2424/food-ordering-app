@@ -9,7 +9,7 @@ import ButtonAuth from "./ButtonAuth";
 import { Session } from "next-auth";
 import { UserRole } from "@prisma/client";
 import BtnChangeLanguage from "./BtnChangeLanguage";
-import {  useTranslations } from "next-intl";
+import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
 interface NavBarProps {

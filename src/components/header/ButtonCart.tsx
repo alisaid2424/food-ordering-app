@@ -1,8 +1,7 @@
 "use client";
 
 import { Link } from "@/i18n/navigation";
-import { selectCartItems } from "@/store/cart/cartSlice";
-import { useAppSelector } from "@/store/hook";
+import { useCartStore } from "@/store/cartSlice";
 import routes from "@/utils/routes";
 import { useEffect, useState } from "react";
 import { IoCartOutline } from "react-icons/io5";
@@ -10,12 +9,12 @@ import { IoCartOutline } from "react-icons/io5";
 const ButtonCart = () => {
   const [quantity, setQuantity] = useState(0);
   const [isAnimateCart, setIsAnimateCart] = useState(false);
-  const cartItems = useAppSelector(selectCartItems);
+  const items = useCartStore((state) => state.items);
 
   useEffect(() => {
-    const total = cartItems.reduce((acc, item) => acc + item.quantity!, 0);
+    const total = items.reduce((acc, item) => acc + item.quantity!, 0);
     setQuantity(total);
-  }, [cartItems]);
+  }, [items]);
 
   useEffect(() => {
     if (!quantity) {
