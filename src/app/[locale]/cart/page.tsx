@@ -6,14 +6,12 @@ const CartPage = async () => {
 
   return (
     <main>
-      <section className="section-gap">
-        <div className="container">
-          <h1 className="text-red-500 text-center font-bold text-4xl italic mb-10">
-            {t("title")}
-          </h1>
+      <section className="container section-gap">
+        <h1 className="text-red-500 text-center font-bold text-4xl italic">
+          {t("title")}
+        </h1>
 
-          <CartItems emptyMessage={t("noItemsInCart")} />
-        </div>
+        <CartItems emptyMessage={t("noItemsInCart")} />
       </section>
     </main>
   );
