@@ -1,4 +1,6 @@
 import MenuSection from "@/components/MenuSection";
+import AnimatedReveal from "@/components/motion/Animatedreveal";
+import AnimatedText from "@/components/motion/Animatedtext";
 import { getProductsByCategory } from "@/server/db/products";
 import LottieHandler from "@/utils/LottieHandler";
 
@@ -10,12 +12,15 @@ const MenuPage = async () => {
         categorites.map((category) => (
           <section key={category.id} className="section-gap">
             <div className="container text-center">
-              <h1 className="text-red-500 font-bold text-4xl italic mb-4">
-                {category.name}
-              </h1>
-              <p className="text-gray-400 text-sm capitalize mb-10">
+              <AnimatedText
+                text={category.name}
+                className="text-red-500 font-bold text-4xl italic mb-4"
+              />
+
+              <AnimatedReveal className="text-gray-400 text-sm capitalize mb-10">
                 {category.description}
-              </p>
+              </AnimatedReveal>
+
               <MenuSection items={category.products} />
             </div>
           </section>

@@ -58,7 +58,7 @@ const NavBar = ({ session }: NavBarProps) => {
 
         <ButtonCart />
 
-        <div className="text-4xl cursor-pointer text-slate-800">
+        <div className="text-3xl cursor-pointer text-slate-800">
           {toggle ? (
             <IoCloseSharp onClick={() => setToggle((prev) => !prev)} />
           ) : (
@@ -69,12 +69,12 @@ const NavBar = ({ session }: NavBarProps) => {
 
       {/* Navigation links */}
       <div
-        className="navLinksWraper py-10 px-10 sm:px-16 md:px-0 md:py-0 flex flex-col md:flex-row items-start md:items-center  md:justify-between md:flex-1"
+        className="navLinksWraper py-10 px-10 max-md:h-[calc(100vh-64px)] sm:px-16 md:px-0 md:py-0 flex flex-col gap-10 md:flex-row items-start md:items-center md:justify-between md:flex-1"
         style={{
           clipPath: toggle ? "polygon(0 0, 100% 0, 100% 100%, 0 100%)" : "",
         }}
       >
-        <ul className="navLinks relative z-50 flex items-start md:items-center flex-col md:flex-row  pb-3 md:pb-0 gap-4 lg:gap-8">
+        <ul className="navLinks relative z-50 flex items-start md:items-center flex-col md:flex-row  pb-3 md:pb-0 max-md:gap-10 gap-7">
           {links.map((link) => (
             <li key={link.id}>
               <Link

@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
 import { FC, useTransition } from "react";
-
+import { motion } from "motion/react";
 import {
   CATEGORIES_PER_PAGE,
   ORDERS_PER_PAGE,
@@ -21,6 +21,7 @@ import DeleteOrderButton from "@/app/[locale]/admin/orders/_components/DeleteOrd
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
+import AnimatedText from "./motion/Animatedtext";
 
 interface AdminTableProps {
   data: any[]; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -73,7 +74,7 @@ const AdminTable: FC<AdminTableProps> = ({
     }
   };
 
-    const handleDeleteSuccess = () => {
+  const handleDeleteSuccess = () => {
     const isLastItemOnPage = data.length === 1;
     if (isLastItemOnPage && currentPage > 1) {
       router.push(`/admin/${type}?pageNumber=${currentPage - 1}`);
@@ -90,11 +91,11 @@ const AdminTable: FC<AdminTableProps> = ({
         <div className="container">
           {type !== "orders" && (
             <div className="mb-10">
-              <Link
-                href={`/admin/${type}/add`}
-                className="bg-gray-500 hover:bg-green-600 transition-colors py-2 px-3 rounded-md font-semibold text-lg text-white"
-              >
-                {getCreateText()}
+              <Link href={`/admin/${type}/add`}>
+                <AnimatedText
+                  text={getCreateText()}
+                  className="bg-green-500 hover:bg-green-600 transition-colors w-fit py-2 px-3 rounded-md font-semibold text-lg text-white"
+                />
               </Link>
             </div>
           )}
@@ -102,7 +103,7 @@ const AdminTable: FC<AdminTableProps> = ({
           {data.length > 0 ? (
             <>
               <div className="overflow-x-auto mt-5">
-                <table className="table text-center w-full min-w-[800px]">
+                <table className="table text-center w-full min-w-[800px] overflow-hidden">
                   <thead className=" text-lg bg-red-500 text-white">
                     <tr>
                       <th className="p-3">
@@ -114,8 +115,7 @@ const AdminTable: FC<AdminTableProps> = ({
                           key={column.key}
                           className={`p-3 ${
                             column.key === "createdAt" ||
-                            column.key === "updatedAt" ||
-                            column.key === "image"
+                            column.key === "updatedAt"
                               ? "hidden lg:table-cell p-3 text-center align-middle"
                               : ""
                           }`}
@@ -130,12 +130,16 @@ const AdminTable: FC<AdminTableProps> = ({
                   </thead>
                   <tbody>
                     {data.map((item, index) => (
-                      <tr
+                      <motion.tr
+                        initial={{ opacity: 0, y: 30 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.8, delay: index * 0.05 }}
                         key={item.id}
-                        className="border-b border-gray-500 odd:bg-red-50 even:bg-white hover:bg-red-100 transition-colors"
+                        className="odd:bg-red-50 even:bg-red-100 hover:bg-red-200 transition-colors"
                       >
                         <td className="p-3">
-                         {(currentPage - 1) * itemsPerPage + index + 1}
+                          {(currentPage - 1) * itemsPerPage + index + 1}
                         </td>
                         {columns.map((column) => {
                           const value = item[column.key];
@@ -200,18 +204,30 @@ const AdminTable: FC<AdminTableProps> = ({
 
                             {type === "users" ? (
                               item.role !== UserRole.ADMIN && (
-                                <DeleteUserButton userId={item.id} onSuccess={handleDeleteSuccess} />
+                                <DeleteUserButton
+                                  userId={item.id}
+                                  onSuccess={handleDeleteSuccess}
+                                />
                               )
                             ) : type === "categories" ? (
-                              <DeleteCategoryButton categoryId={item.id} onSuccess={handleDeleteSuccess} />
+                              <DeleteCategoryButton
+                                categoryId={item.id}
+                                onSuccess={handleDeleteSuccess}
+                              />
                             ) : type === "menu-items" ? (
-                              <DeleteProductButton productId={item.id} onSuccess={handleDeleteSuccess} />
+                              <DeleteProductButton
+                                productId={item.id}
+                                onSuccess={handleDeleteSuccess}
+                              />
                             ) : (
-                              <DeleteOrderButton orderId={item.id} onSuccess={handleDeleteSuccess} />
+                              <DeleteOrderButton
+                                orderId={item.id}
+                                onSuccess={handleDeleteSuccess}
+                              />
                             )}
                           </div>
                         </td>
-                      </tr>
+                      </motion.tr>
                     ))}
                   </tbody>
                 </table>

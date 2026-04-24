@@ -9,6 +9,7 @@ import {
   UseFormSetValue,
 } from "react-hook-form";
 import { useState } from "react";
+import MotionImage from "./motion/MotionImage";
 
 interface UploadImageProps<T extends FieldValues> {
   currentImage: string;
@@ -28,7 +29,7 @@ const UploadImage = <T extends FieldValues>({
   const [selectedImage, setSelectedImage] = useState(currentImage);
 
   const handleImageChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+    event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>,
   ) => {
     const file = (event.target as HTMLInputElement).files?.[0];
     if (file) {
@@ -49,7 +50,7 @@ const UploadImage = <T extends FieldValues>({
 
   return (
     <div className="flex flex-col gap-5 text-center">
-      <div className="group relative w-[200px] h-[200px] overflow-hidden rounded-full mx-auto">
+      <MotionImage className="group relative w-[200px] h-[200px] overflow-hidden rounded-full mx-auto">
         {selectedImage && (
           <Image
             src={selectedImage}
@@ -70,7 +71,7 @@ const UploadImage = <T extends FieldValues>({
               : ""
           } absolute top-0 left-0 w-full h-full bg-gray-50/40`}
         />
-      </div>
+      </MotionImage>
 
       {errors[name] && (
         <p className="text-xs text-red-500 mt-1">

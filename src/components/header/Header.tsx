@@ -10,7 +10,7 @@ const Header = async () => {
   const session = await getServerSession(authOptions);
 
   return (
-    <header className="flex items-center h-16 shadow-bottom-md relative z-30 bg-white bg-opacity-85">
+    <header className="flex items-center h-16 shadow-bottom-md sticky top-0 z-30 bg-white">
       <div className="container flex items-center justify-between gap-7 w-full">
         <Link
           href={routes.home}

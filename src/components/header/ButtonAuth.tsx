@@ -22,6 +22,7 @@ const ButtonAuth = ({ onSetToggle, session }: ButtonAuthProps) => {
   const handleSignOut = async () => {
     await signOut({ redirect: false });
     cleanUpCart();
+    onSetToggle(false);
     router.push("/");
     router.refresh();
   };

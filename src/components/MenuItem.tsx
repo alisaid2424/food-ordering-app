@@ -1,33 +1,15 @@
-"use client";
-
 import { formatCurrency } from "@/utils/formatters";
 import Image from "next/image";
 import AddToCartButton from "./AddToCartButton";
 import { productWithRelations } from "@/types/product";
-import { motion } from "framer-motion";
 
 type MenuItemProps = {
   item: productWithRelations;
 };
 
-const itemVariants = {
-  hidden: { opacity: 0, y: 50 },
-  show: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 1.1,
-      ease: "easeOut",
-    },
-  },
-} as const;
-
 const MenuItem = ({ item }: MenuItemProps) => {
   return (
-    <motion.li
-      variants={itemVariants}
-      className="p-6 rounded-lg text-center group bg-gray-50 hover:bg-white hover:shadow-md hover:shadow-black/25 transition-all cursor-pointer"
-    >
+    <li className="p-6 rounded-lg text-center group bg-gray-50 hover:bg-white hover:shadow-md hover:shadow-black/25 transition-all cursor-pointer">
       <div className="relative w-48 h-48 mx-auto">
         <Image
           src={item.image}
@@ -44,7 +26,7 @@ const MenuItem = ({ item }: MenuItemProps) => {
       </div>
       <p className="text-gray-500 text-sm line-clamp-1">{item.description}</p>
       <AddToCartButton item={item} />
-    </motion.li>
+    </li>
   );
 };
 

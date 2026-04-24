@@ -9,6 +9,7 @@ import NextAuthSessionProvider from "@/providers/NextAuthSessionProvider";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { getMessages } from "next-intl/server";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -46,14 +47,16 @@ export default async function RootLayout({
     notFound();
   }
 
+  const messages = await getMessages();
+
   return (
     <NextAuthSessionProvider>
       <html lang={locale} dir={locale === "ar" ? "rtl" : "ltr"}>
         <body className={locale === "ar" ? cairo.className : roboto.className}>
-          <NextIntlClientProvider>
+          <NextIntlClientProvider locale={locale} messages={messages}>
             <Header />
             <ToastContainer theme="colored" position="top-center" />
-            <main className="min-h-[calc(100vh-114px)]">{children}</main>
+            <main className="min-h-[calc(100vh-64px)]">{children}</main>
             <Footer />
           </NextIntlClientProvider>
         </body>

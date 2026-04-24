@@ -2,6 +2,8 @@ import { orderWithProduct } from "@/types/product";
 import { formatCurrency } from "@/utils/formatters";
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
+import AnimatedText from "./motion/Animatedtext";
+import MotionSection from "./motion/MotionSection";
 
 interface OrderItemsWithProduct {
   order: orderWithProduct;
@@ -12,12 +14,13 @@ const OrderItems = async ({ order }: OrderItemsWithProduct) => {
 
   return (
     <div className="max-w-4xl mx-auto px-4 py-8">
-      <h1 className="text-2xl italic text-center text-red-500 font-bold mb-6 uppercase">
-        {t("orderDetailsTitle")}
-      </h1>
+      <AnimatedText
+        text={t("orderDetailsTitle")}
+        className="text-2xl italic text-center text-red-500 font-bold mb-6 uppercase"
+      />
 
       <ul className="space-y-6">
-        {order.products.map((item) => {
+        {order.products.map((item, index) => {
           const rawExtras = item.extras;
           const extras = Array.isArray(rawExtras)
             ? (rawExtras as {
@@ -30,7 +33,7 @@ const OrderItems = async ({ order }: OrderItemsWithProduct) => {
 
           const extrasTotal = extras.reduce(
             (total, extra) => total + (extra.price || 0),
-            0
+            0,
           );
 
           const basePrice = item.product?.basePrice || 0;
@@ -38,7 +41,11 @@ const OrderItems = async ({ order }: OrderItemsWithProduct) => {
             basePrice + (item.sizePrice || 0) + extrasTotal;
 
           return (
-            <li key={item.id} className="border rounded-lg p-4">
+            <MotionSection
+              index={index}
+              key={item.id}
+              className="border rounded-lg p-4"
+            >
               <div className="flex gap-6 flex-wrap sm:flex-nowrap">
                 <div className="relative w-24 h-24">
                   <Image
@@ -95,7 +102,7 @@ const OrderItems = async ({ order }: OrderItemsWithProduct) => {
                   </div>
                 </div>
               </div>
-            </li>
+            </MotionSection>
           );
         })}
       </ul>

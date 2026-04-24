@@ -1,5 +1,6 @@
 "use client";
 
+import MotionSection from "@/components/motion/MotionSection";
 import { Link, usePathname } from "@/i18n/navigation";
 import routes from "@/utils/routes";
 import { useTranslations } from "next-intl";
@@ -43,9 +44,9 @@ const AdminTabs = () => {
 
   return (
     <nav className="mt-10">
-      <ul className="flex items-center flex-wrap gap-5 justify-center">
-        {tabs.map((tab) => (
-          <li key={tab.id}>
+      <div className="flex items-center flex-wrap gap-5 justify-center">
+        {tabs.map((tab, idx) => (
+          <MotionSection index={idx} key={tab.id}>
             <Link
               href={`${tab.href}?pageNumber=1`}
               className={`font-semibold rounded-md px-3 py-2 ${
@@ -56,9 +57,9 @@ const AdminTabs = () => {
             >
               {tab.title}
             </Link>
-          </li>
+          </MotionSection>
         ))}
-      </ul>
+      </div>
     </nav>
   );
 };

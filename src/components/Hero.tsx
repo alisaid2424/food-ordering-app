@@ -3,6 +3,8 @@ import Image from "next/image";
 import { FiArrowRightCircle } from "react-icons/fi";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import MotionSection from "./motion/MotionSection";
+import MotionImage from "./motion/MotionImage";
 
 const Hero = async () => {
   const t = await getTranslations("home.hero");
@@ -10,7 +12,7 @@ const Hero = async () => {
   return (
     <section className="section-gap">
       <div className="container grid grid-cols-1 md:grid-cols-2">
-        <div className="md:py-12">
+        <MotionSection className="md:py-12">
           <h1 className="text-2xl sm:text-4xl font-semibold">{t("title")}</h1>
           <p className="text-sm sm:text-base text-gray-500 leading-[1.7] my-4">
             {t("description")}
@@ -31,8 +33,8 @@ const Hero = async () => {
               <FiArrowRightCircle fontSize={20} className="rtl:rotate-180" />
             </Link>
           </div>
-        </div>
-        <div className="relative hidden md:block">
+        </MotionSection>
+        <MotionImage className="relative hidden md:block">
           <Image
             src="/pizza.png"
             alt="Pizza"
@@ -41,7 +43,7 @@ const Hero = async () => {
             loading="eager"
             priority
           />
-        </div>
+        </MotionImage>
       </div>
     </section>
   );

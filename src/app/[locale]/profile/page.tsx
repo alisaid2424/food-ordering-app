@@ -1,4 +1,5 @@
 import EditUserForm from "@/components/forms/EditUserForm";
+import AnimatedText from "@/components/motion/Animatedtext";
 import { authOptions } from "@/server/auth";
 import { getServerSession } from "next-auth";
 import { getTranslations } from "next-intl/server";
@@ -11,9 +12,10 @@ const ProfilePage = async () => {
     <main>
       <section className="section-gap lg:w-3/4 mx-auto">
         <div className="container">
-          <h1 className="text-red-500 text-center font-bold text-4xl italic mb-10">
-            {t("title")}
-          </h1>
+          <AnimatedText
+            text={t("title")}
+            className="text-red-500 text-center font-bold text-4xl italic mb-10"
+          />
 
           {session?.user && <EditUserForm user={session.user} />}
         </div>

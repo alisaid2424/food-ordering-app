@@ -13,8 +13,8 @@
     @apply my-8 md:my-16;
   }
   .input {
-    @apply border-2 border-gray-200 focus:border-gray-700 focus:outline-none rounded-lg p-2 
-        text-base;
+    @apply border-2 border-gray-200 shadow-sm outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500/30 hover:border-red-400 rounded-lg p-2 
+        text-base transition-all duration-300;
   }
 
   /* radio group and check box style */
