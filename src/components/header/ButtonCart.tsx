@@ -12,31 +12,39 @@ const ButtonCart = () => {
   const items = useCartStore((state) => state.items);
 
   useEffect(() => {
-    const total = items.reduce((acc, item) => acc + item.quantity!, 0);
+    const total = items.reduce((acc, item) => acc + (item.quantity ?? 0), 0);
     setQuantity(total);
   }, [items]);
 
   useEffect(() => {
-    if (!quantity) {
-      return;
-    }
-    setIsAnimateCart(true);
+    if (!quantity) return;
 
-    const deponceCart = setTimeout(() => {
+    setIsAnimateCart(true);
+    const debounceCart = setTimeout(() => {
       setIsAnimateCart(false);
     }, 300);
 
-    return () => clearTimeout(deponceCart);
+    return () => clearTimeout(debounceCart);
   }, [quantity]);
 
+  const cartLabel =
+    quantity === 0
+      ? "Shopping cart, empty"
+      : `Shopping cart, ${quantity} ${quantity === 1 ? "item" : "items"}`;
+
   return (
-    <Link href={routes.cart} className="flex relative">
-      <IoCartOutline className="text-3xl font-bold" />
+    <Link
+      href={routes.cart}
+      aria-label={cartLabel}
+      className="flex relative rounded p-1 text-slate-900 hover:text-red-600 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+    >
+      <IoCartOutline aria-hidden="true" className="text-3xl font-bold " />
 
       <span
-        className={`absolute w-6 h-6 -right-5 -top-3 rounded-full bg-red-500 flex items-center justify-center text-white text-sm  ${
+        aria-live="polite"
+        className={`absolute w-6 h-6 ltr:-end-3 rtl:-start-3 -top-2 rounded-full bg-red-600 flex items-center justify-center text-white text-xs font-semibold ${
           isAnimateCart ? "animate-pumping" : ""
-        } `}
+        }`}
       >
         {quantity}
       </span>

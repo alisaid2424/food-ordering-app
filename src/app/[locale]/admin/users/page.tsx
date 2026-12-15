@@ -2,6 +2,19 @@ import { getUsers } from "@/server/db/users";
 import prisma from "@/utils/db";
 import AdminTable from "@/components/AdminTable";
 import { getTranslations } from "next-intl/server";
+import { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.tabs");
+
+  return {
+    title: t("users"),
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 interface UsersPageProps {
   searchParams: Promise<{ pageNumber: string }>;
@@ -10,9 +23,11 @@ interface UsersPageProps {
 const UsersPage = async ({ searchParams }: UsersPageProps) => {
   const { pageNumber } = await searchParams;
   const page = Number(pageNumber) || 1;
-  const users = await getUsers(page);
-  const count: number = await prisma.user.count();
-  const t = await getTranslations("admin.users.table");
+  const [users, count, t] = await Promise.all([
+    getUsers(page),
+    prisma.user.count(),
+    getTranslations("admin.users.table"),
+  ]);
 
   const columns = [
     { key: "name", name: t("name") },

@@ -9,22 +9,27 @@ type MenuItemProps = {
 
 const MenuItem = ({ item }: MenuItemProps) => {
   return (
-    <li className="p-6 rounded-lg text-center group bg-gray-50 hover:bg-white hover:shadow-md hover:shadow-black/25 transition-all cursor-pointer">
-      <div className="relative w-48 h-48 mx-auto">
-        <Image
-          src={item.image}
-          className="object-cover rounded-full"
-          alt={item.name}
-          fill
-        />
+    <li className="p-6 rounded-lg text-center group bg-gray-50 hover:bg-white hover:shadow-md hover:shadow-black/25 transition-all h-full flex flex-col justify-between">
+      <div>
+        <div className="relative w-48 h-48 mx-auto">
+          <Image
+            src={item.image}
+            className="object-cover rounded-full"
+            alt={item.name}
+            fill
+          />
+        </div>
+        <div className="flex items-center justify-between gap-5 mb-4">
+          <h3 className="font-semibold text-lg my-3 line-clamp-1 text-neutral-900">
+            {item.name}
+          </h3>
+          <strong className="text-gray-800 shrink-0">
+            {formatCurrency(item.basePrice)}
+          </strong>
+        </div>
+        <p className="text-gray-700 text-sm line-clamp-1">{item.description}</p>
       </div>
-      <div className="flex items-center justify-between gap-5 mb-4">
-        <h4 className="font-semibold text-lg my-3 line-clamp-1">{item.name}</h4>
-        <strong className="text-gray-600">
-          {formatCurrency(item.basePrice)}
-        </strong>
-      </div>
-      <p className="text-gray-500 text-sm line-clamp-1">{item.description}</p>
+
       <AddToCartButton item={item} />
     </li>
   );

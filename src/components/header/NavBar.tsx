@@ -2,8 +2,7 @@
 
 import routes from "@/utils/routes";
 import { useState } from "react";
-import { IoMenu } from "react-icons/io5";
-import { IoCloseSharp } from "react-icons/io5";
+import { IoMenu, IoCloseSharp } from "react-icons/io5";
 import ButtonCart from "./ButtonCart";
 import ButtonAuth from "./ButtonAuth";
 import { Session } from "next-auth";
@@ -22,83 +21,85 @@ const NavBar = ({ session }: NavBarProps) => {
   const pathname = usePathname();
 
   const links = [
-    {
-      id: crypto.randomUUID(),
-      title: trans("home"),
-      href: routes.home,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: trans("menu"),
-      href: routes.menu,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: trans("about"),
-      href: routes.about,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: trans("contact"),
-      href: routes.contact,
-    },
+    { title: trans("home"), href: routes.home },
+    { title: trans("menu"), href: routes.menu },
+    { title: trans("about"), href: routes.about },
+    { title: trans("contact"), href: routes.contact },
   ];
 
   const isAdmin = session?.user.role === UserRole.ADMIN;
+  const accountHref = isAdmin ? routes.admin : routes.profile;
+  const isAccountActive =
+    pathname.startsWith(routes.admin) || pathname.startsWith(routes.profile);
 
-  const isLinkActive = (href: string) => {
-    return href === "/" ? pathname === "/" : pathname === href;
-  };
+  const isLinkActive = (href: string) =>
+    href === "/" ? pathname === "/" : pathname === href;
+
+  const linkFocusClass =
+    "rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700";
 
   return (
-    <>
-      {/* moved to the right side, next to cart */}
-      <div className="flex items-center gap-7 md:hidden ">
+    <nav
+      aria-label="Main navigation"
+      className="flex items-center justify-end lg:justify-between lg:flex-1"
+    >
+      {/* Mobile controls */}
+      <div className="flex items-center gap-7 lg:hidden">
         <BtnChangeLanguage />
-
         <ButtonCart />
 
-        <div className="text-3xl cursor-pointer text-slate-800">
+        <button
+          type="button"
+          onClick={() => setToggle((prev) => !prev)}
+          aria-expanded={toggle}
+          aria-controls="primary-navigation"
+          aria-label={toggle ? "Close navigation menu" : "Open navigation menu"}
+          className="text-3xl text-slate-800 hover:text-red-600 transition-colors rounded p-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+        >
           {toggle ? (
-            <IoCloseSharp onClick={() => setToggle((prev) => !prev)} />
+            <IoCloseSharp aria-hidden="true" />
           ) : (
-            <IoMenu onClick={() => setToggle((prev) => !prev)} />
+            <IoMenu aria-hidden="true" size={35} />
           )}
-        </div>
+        </button>
       </div>
 
       {/* Navigation links */}
       <div
-        className="navLinksWraper py-10 px-10 max-md:h-[calc(100vh-64px)] sm:px-16 md:px-0 md:py-0 flex flex-col gap-10 md:flex-row items-start md:items-center md:justify-between md:flex-1"
+        id="primary-navigation"
+        className="navLinksWraper py-10 px-10 max-lg:h-[calc(100vh-64px)] sm:px-16 lg:px-0 lg:py-0 flex flex-col gap-9 lg:flex-row items-start lg:items-center lg:justify-between lg:flex-1"
         style={{
           clipPath: toggle ? "polygon(0 0, 100% 0, 100% 100%, 0 100%)" : "",
         }}
       >
-        <ul className="navLinks relative z-50 flex items-start md:items-center flex-col md:flex-row  pb-3 md:pb-0 max-md:gap-10 gap-7">
-          {links.map((link) => (
-            <li key={link.id}>
-              <Link
-                onClick={() => setToggle(false)}
-                href={link.href}
-                className={`${
-                  isLinkActive(link.href) ? "text-red-500" : "text-black"
-                } hover:text-red-500 duration-200 transition-colors font-semibold`}
-              >
-                {link.title}
-              </Link>
-            </li>
-          ))}
+        <ul className="navLinks relative z-50 flex items-start lg:items-center flex-col lg:flex-row pb-3 lg:pb-0 gap-10">
+          {links.map((link) => {
+            const active = isLinkActive(link.href);
+            return (
+              <li key={link.href}>
+                <Link
+                  onClick={() => setToggle(false)}
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  className={`${
+                    active ? "text-red-600" : "text-black"
+                  } hover:text-red-600 duration-200 transition-colors font-semibold ${linkFocusClass}`}
+                >
+                  {link.title}
+                </Link>
+              </li>
+            );
+          })}
+
           {session?.user && (
             <li>
               <Link
-                href={isAdmin ? routes.admin : routes.profile}
+                href={accountHref}
                 onClick={() => setToggle(false)}
+                aria-current={isAccountActive ? "page" : undefined}
                 className={`${
-                  pathname.startsWith(routes.admin) ||
-                  pathname.startsWith(routes.profile)
-                    ? "text-red-500"
-                    : "text-black"
-                } hover:text-red-500 duration-200 transition-colors font-semibold`}
+                  isAccountActive ? "text-red-600" : "text-black"
+                } hover:text-red-600 duration-200 transition-colors font-semibold ${linkFocusClass}`}
               >
                 {isAdmin ? trans("admin") : trans("profile")}
               </Link>
@@ -110,14 +111,12 @@ const NavBar = ({ session }: NavBarProps) => {
         <ButtonAuth onSetToggle={setToggle} session={session} />
       </div>
 
-      {/* Cart for desktop */}
-      <div className="hidden md:flex md:items-center gap-5 lg:gap-7">
-        {/* Btn Change languages */}
+      {/* Desktop controls */}
+      <div className="hidden lg:flex lg:items-center gap-7">
         <BtnChangeLanguage />
-
         <ButtonCart />
       </div>
-    </>
+    </nav>
   );
 };
 

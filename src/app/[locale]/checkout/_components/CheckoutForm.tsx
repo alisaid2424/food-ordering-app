@@ -149,9 +149,15 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
     });
   };
 
+  const loadingLabel =
+    locale === "ar" ? "جاري إتمام الدفع" : "Processing payment";
+  const submitLabel = locale === "ar" ? "إتمام الدفع" : "Pay now";
+
   return (
     <form
       onSubmit={handleSubmit}
+      aria-busy={isPending}
+      aria-label={locale === "ar" ? "نموذج الدفع" : "Payment form"}
       className="container w-full md:w-2/3 lg:w-2/4 flex flex-col items-center justify-center min-h-[calc(100vh-64px)] my-10"
     >
       <div className="w-full">
@@ -160,10 +166,11 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
 
       <button
         type="submit"
-        disabled={isPending}
-        className="w-full mt-5 bg-red-500 text-white rounded-md py-3 text-lg disabled:cursor-not-allowed disabled:opacity-55 hover:bg-red-600 transition-colors"
+        disabled={isPending || !stripe || !elements}
+        aria-label={isPending ? loadingLabel : submitLabel}
+        className="w-full mt-5 bg-red-600 text-white rounded-md py-3 text-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 hover:bg-red-700 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
       >
-        {isPending ? <ButtonSpinner /> : "Submit"}
+        {isPending ? <ButtonSpinner /> : submitLabel}
       </button>
     </form>
   );

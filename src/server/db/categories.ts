@@ -12,7 +12,7 @@ export const getCategoriesByPagenation = cache(
     return categoriesByPagenation;
   },
   ["categoriesByPagenation"],
-  { revalidate: 3600 }
+  { revalidate: 3600 },
 );
 
 export const getCategories = cache(
@@ -23,7 +23,7 @@ export const getCategories = cache(
     return categories;
   },
   ["categories"],
-  { revalidate: 3600 }
+  { revalidate: 3600 },
 );
 
 export const getCategory = cache(
@@ -31,6 +31,6 @@ export const getCategory = cache(
     const category = prisma.category.findUnique({ where: { id: CategoryId } });
     return category;
   },
-  [`category-${crypto.randomUUID()}`],
-  { revalidate: 3600 }
+  ["get-category"],
+  { revalidate: 3600 },
 );

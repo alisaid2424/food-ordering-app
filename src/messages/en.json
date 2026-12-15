@@ -246,7 +246,7 @@
     "tabs": {
       "profile": "Profile",
       "categories": "Categories",
-      "menuItems": "Menu Items",
+      "menu-items": "Menu Items",
       "users": "Users",
       "orders": "Orders"
     },

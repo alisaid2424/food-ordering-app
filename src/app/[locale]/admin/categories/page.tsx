@@ -2,6 +2,19 @@ import { getCategoriesByPagenation } from "@/server/db/categories";
 import prisma from "@/utils/db";
 import AdminTable from "@/components/AdminTable";
 import { getTranslations } from "next-intl/server";
+import { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.tabs");
+
+  return {
+    title: t("categories"),
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 type CategoriesPageProps = {
   searchParams: Promise<{
@@ -11,11 +24,12 @@ type CategoriesPageProps = {
 
 const CategoriesPage = async ({ searchParams }: CategoriesPageProps) => {
   const { pageNumber } = await searchParams;
-
-  const t = await getTranslations("admin.categories.table");
-
-  const categories = await getCategoriesByPagenation(parseInt(pageNumber));
-  const count: number = await prisma.category.count();
+  const page = Number(pageNumber) || 1;
+  const [categories, count, t] = await Promise.all([
+    getCategoriesByPagenation(page),
+    prisma.category.count(),
+    getTranslations("admin.categories.table"),
+  ]);
 
   const columns = [
     { key: "name", name: t("name") },

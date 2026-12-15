@@ -60,6 +60,9 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
     });
   };
 
+  const loadingLabel =
+    locale === "ar" ? "جاري إنشاء الحساب" : "Creating account";
+
   return (
     <form
       onSubmit={handleSubmit(formSubmitHandler)}
@@ -107,7 +110,8 @@ const SignUpForm = ({ t }: SignUpFormProps) => {
       <button
         type="submit"
         disabled={isPending}
-        className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full"
+        aria-label={isPending ? loadingLabel : t.submit}
+        className="text-xl !mt-5 text-white bg-red-600 hover:bg-red-700 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
       >
         {isPending ? <ButtonSpinner /> : t.submit}
       </button>

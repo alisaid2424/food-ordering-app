@@ -79,9 +79,17 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
     setValue("admin", !isAdmin);
   };
 
+  const isArabic = locale === "ar";
+  const formLabel = isArabic ? "تعديل الملف الشخصي" : "Edit profile form";
+  const savingLabel = isArabic
+    ? "جاري حفظ التعديلات"
+    : "Saving profile changes";
+
   return (
     <form
       onSubmit={handleSubmit(formSubmitHandler)}
+      aria-busy={isPending}
+      aria-label={formLabel}
       className="flex flex-col md:flex-row gap-10"
     >
       <UploadImage<TUpdateUserType>
@@ -178,7 +186,8 @@ const EditUserForm = ({ user }: EditUserFormProps) => {
         <button
           type="submit"
           disabled={isPending}
-          className="text-xl text-white bg-red-500 hover:bg-red-600 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full"
+          aria-label={isPending ? savingLabel : t("save")}
+          className="text-xl text-white bg-red-600 hover:bg-red-700 transition-colors py-2 rounded-lg font-semibold disabled:cursor-not-allowed disabled:opacity-55 w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
         >
           {isPending ? <ButtonSpinner /> : t("save")}
         </button>

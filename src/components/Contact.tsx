@@ -6,7 +6,7 @@ const Contact = async () => {
   const t = await getTranslations("home.contact");
 
   return (
-    <section className="section-gap" id={routes.contact}>
+    <div className="section-gap" id={routes.contact}>
       <div className="container text-center">
         <MainHeading subTitle={t("Don'tHesitate")} title={t("contactUs")} />
         <div className="mt-8">
@@ -24,7 +24,7 @@ const Contact = async () => {
           </a>
         </div>
       </div>
-    </section>
+    </div>
   );
 };
 

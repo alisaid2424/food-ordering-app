@@ -3,6 +3,7 @@
 import { deleteProduct } from "@/server/actions/product";
 import { confirmDelete } from "@/utils/swal";
 import { useLocale } from "next-intl";
+import { useTransition } from "react";
 import { FaRegTrashAlt } from "react-icons/fa";
 import { toast } from "react-toastify";
 
@@ -10,13 +11,17 @@ interface DeleteProductButtonProps {
   productId: string;
   onSuccess?: () => void;
 }
+
 const DeleteProductButton = ({
   productId,
   onSuccess,
 }: DeleteProductButtonProps) => {
   const locale = useLocale();
+  const [isPending, startTransition] = useTransition();
 
   const handleDelete = async () => {
+    if (isPending) return;
+
     try {
       const confirmed = await confirmDelete(
         "Delete Product?",
@@ -25,14 +30,22 @@ const DeleteProductButton = ({
 
       if (!confirmed) return;
 
-      const res = await deleteProduct(productId, locale);
+      startTransition(async () => {
+        try {
+          const res = await deleteProduct(productId, locale);
 
-      if (res.success) {
-        toast.success(res.message);
-        onSuccess?.();
-      } else {
-        toast.error(res.message);
-      }
+          if (res.success) {
+            toast.success(res.message);
+            onSuccess?.();
+          } else {
+            toast.error(res.message);
+          }
+        } catch (error) {
+          toast.error(
+            error instanceof Error ? error.message : "Unknown error occurred",
+          );
+        }
+      });
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Unknown error occurred",
@@ -42,10 +55,15 @@ const DeleteProductButton = ({
 
   return (
     <button
+      type="button"
       onClick={handleDelete}
-      className="bg-red-600 text-white p-2 hover:bg-red-800 transition-all duration-300 rounded-lg inline-block cursor-pointer"
+      disabled={isPending}
+      aria-busy={isPending}
+      aria-label="Delete product"
+      title="Delete product"
+      className="bg-red-600 text-white p-2 hover:bg-red-800 disabled:opacity-60 disabled:cursor-not-allowed transition-all duration-300 rounded-lg inline-flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
     >
-      <FaRegTrashAlt className="text-xl" />
+      <FaRegTrashAlt aria-hidden="true" size={20} />
     </button>
   );
 };

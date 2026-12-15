@@ -2,16 +2,31 @@ import { getProducts } from "@/server/db/products";
 import prisma from "@/utils/db";
 import AdminTable from "@/components/AdminTable";
 import { getTranslations } from "next-intl/server";
+import { Metadata } from "next";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("admin.tabs");
+
+  return {
+    title: t("menu-items"),
+    robots: {
+      index: false,
+      follow: false,
+    },
+  };
+}
 
 interface MenuItemsPageProps {
   searchParams: Promise<{ pageNumber: string }>;
 }
 const MenuItemsPage = async ({ searchParams }: MenuItemsPageProps) => {
-  const t = await getTranslations("admin.menu-items.table");
   const { pageNumber } = await searchParams;
   const page = Number(pageNumber) || 1;
-  const products = await getProducts(page);
-  const count: number = await prisma.product.count();
+  const [products, count, t] = await Promise.all([
+    getProducts(page),
+    prisma.product.count(),
+    getTranslations("admin.menu-items.table"),
+  ]);
 
   const columns = [
     { key: "name", name: t("name") },

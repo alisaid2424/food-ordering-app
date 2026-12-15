@@ -1,23 +1,18 @@
-import routes from "@/utils/routes";
 import NavBar from "./NavBar";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/server/auth";
-import { getTranslations } from "next-intl/server";
-import { Link } from "@/i18n/navigation";
+import Logo from "../Logo";
 
 const Header = async () => {
-  const trans = await getTranslations();
   const session = await getServerSession(authOptions);
 
   return (
-    <header className="flex items-center h-16 shadow-bottom-md sticky top-0 z-30 bg-white">
+    <header
+      aria-label="Site header"
+      className="flex items-center h-16 shadow-sm sticky top-0 z-30 bg-white"
+    >
       <div className="container flex items-center justify-between gap-7 w-full">
-        <Link
-          href={routes.home}
-          className="text-red-600 font-semibold text-2xl"
-        >
-          🍕 {trans("logo")}
-        </Link>
+        <Logo />
 
         <NavBar session={session} />
       </div>

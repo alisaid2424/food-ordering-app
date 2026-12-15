@@ -10,31 +10,11 @@ const AdminTabs = () => {
   const pathname = usePathname();
 
   const tabs = [
-    {
-      id: crypto.randomUUID(),
-      title: t("profile"),
-      href: routes.admin,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: t("categories"),
-      href: routes.categories,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: t("menuItems"),
-      href: routes.menuItems,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: t("users"),
-      href: routes.users,
-    },
-    {
-      id: crypto.randomUUID(),
-      title: t("orders"),
-      href: routes.orders,
-    },
+    { title: t("profile"), href: routes.admin },
+    { title: t("categories"), href: routes.categories },
+    { title: t("menu-items"), href: routes.menuItems },
+    { title: t("users"), href: routes.users },
+    { title: t("orders"), href: routes.orders },
   ];
 
   const isActiveTab = (href: string) => {
@@ -43,22 +23,26 @@ const AdminTabs = () => {
   };
 
   return (
-    <nav className="mt-10">
-      <div className="flex items-center flex-wrap gap-5 justify-center">
-        {tabs.map((tab, idx) => (
-          <MotionSection index={idx} key={tab.id}>
-            <Link
-              href={`${tab.href}?pageNumber=1`}
-              className={`font-semibold rounded-md px-3 py-2 ${
-                isActiveTab(tab.href)
-                  ? "text-white bg-red-500"
-                  : "text-black hover:text-white hover:bg-gray-500"
-              }`}
-            >
-              {tab.title}
-            </Link>
-          </MotionSection>
-        ))}
+    <nav aria-label="Admin navigation" className="my-10">
+      <div className="flex items-center flex-wrap gap-7 justify-center">
+        {tabs.map((tab, idx) => {
+          const active = isActiveTab(tab.href);
+          return (
+            <MotionSection index={idx} key={tab.href}>
+              <Link
+                href={`${tab.href}?pageNumber=1`}
+                aria-current={active ? "page" : undefined}
+                className={`font-semibold rounded-md px-3 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 ${
+                  active
+                    ? "text-white bg-red-600"
+                    : "text-slate-900 hover:text-white hover:bg-slate-700"
+                }`}
+              >
+                {tab.title}
+              </Link>
+            </MotionSection>
+          );
+        })}
       </div>
     </nav>
   );

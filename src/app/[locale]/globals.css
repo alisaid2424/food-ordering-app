@@ -7,7 +7,7 @@
     @apply hover:text-red-500 duration-200 transition-colors font-semibold;
   }
   .btnAuth {
-    @apply bg-red-500 cursor-pointer text-white py-2 px-3 rounded-full flex items-center justify-center text-sm font-semibold hover:bg-red-600 transition-all duration-300;
+    @apply bg-red-500 cursor-pointer text-white py-2 px-3 me-7 rounded-full flex items-center justify-center text-sm font-semibold hover:bg-red-600 transition-all duration-300;
   }
   .section-gap {
     @apply my-8 md:my-16;
@@ -62,7 +62,7 @@
   }
 
   .btn-link {
-    @apply border-2 bg-red-500 text-white opacity-50 transition-all duration-300  hover:opacity-100 flex items-center justify-center w-5 h-5 sm:w-[30px] sm:h-[30px] mx-2 sm:mx-3 rounded-full p-3  
+    @apply border-2 border-white bg-red-600 text-white opacity-50 transition-all duration-300  hover:opacity-100 flex items-center justify-center w-5 h-5 sm:w-[30px] sm:h-[30px] mx-2 sm:mx-3 rounded-full p-3  
     text-[10px] sm:text-xs;
   }
   .active-btn {
@@ -71,7 +71,7 @@
 }
 
 @layer utilities {
-  @media (max-width: 767px) {
+  @media (max-width: 1024px) {
     .navLinksWraper {
       @apply absolute start-0 top-full w-full bg-gray-100  transition-all duration-300;
       clip-path: polygon(0 0, 100% 0, 100% 0, 0 0);

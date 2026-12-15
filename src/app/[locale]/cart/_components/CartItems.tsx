@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import UpdateItemQuantity from "@/components/UpdateItemQuantity";
 import { Link } from "@/i18n/navigation";
 import { useCartStore } from "@/store/cartSlice";
@@ -7,25 +8,37 @@ import { formatCurrency } from "@/utils/formatters";
 import { getDeliveryFee, getSubtotal } from "@/utils/helpers";
 import LottieHandler from "@/utils/LottieHandler";
 import Image from "next/image";
+import Loading from "@/components/Loading";
 
 interface CartItemsProps {
   emptyMessage: string;
 }
 
 const CartItems = ({ emptyMessage }: CartItemsProps) => {
+  const [mounted, setMounted] = useState(false);
   const items = useCartStore((state) => state.items);
   const removeItemFromCart = useCartStore((state) => state.removeItemFromCart);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <Loading />;
+  }
+
   const subtotal = getSubtotal(items);
   const deliveryFee = getDeliveryFee(items);
+  const total = subtotal + deliveryFee;
 
   return items && items.length > 0 ? (
     <div className="lg:w-4/6 mx-auto mt-10">
-      <ul>
+      <ul className="space-y-4">
         {items.map((item) => (
           <li key={item.id} className="mb-3">
-            <div className="flex gap-6 justify-between flex-wrap">
-              <div className="flex items-center gap-4 sm:gap-10 basis-2/3 sm:basis-2/4 ">
-                <div className="relative w-24 h-24">
+            <div className="flex gap-6 justify-between flex-wrap items-center">
+              <div className="flex items-center gap-4 sm:gap-10 basis-2/3 sm:basis-2/4">
+                <div className="relative w-24 h-24 shrink-0">
                   <Image
                     src={item.image}
                     className="object-contain"
@@ -33,30 +46,32 @@ const CartItems = ({ emptyMessage }: CartItemsProps) => {
                     fill
                   />
                 </div>
-                <div>
-                  <h4 className="font-semibold md:text-lg">{item.name}</h4>
-                  <div className="relative">
+                <div className="flex-1">
+                  <h2 className="font-semibold md:text-lg text-neutral-900">
+                    {item.name}
+                  </h2>
+                  <div className="relative mt-1">
                     {item.size && (
-                      <span className="text-sm text-accent">
+                      <span className="block text-sm text-accent">
                         Size: {item.size.name}
                       </span>
                     )}
                     {item.extras && item.extras.length > 0 && (
-                      <div className="flex gap-1">
-                        <span>Extras:</span>
-                        <ul>
+                      <div className="flex flex-wrap gap-1 mt-0.5">
+                        <span className="text-sm">Extras:</span>
+                        <ul className="flex flex-wrap gap-2">
                           {item.extras.map((extra) => (
                             <li key={extra.id}>
                               <span className="text-sm text-accent">
-                                {extra.name} {formatCurrency(extra.price)}
+                                {extra.name} ({formatCurrency(extra.price)})
                               </span>
                             </li>
                           ))}
                         </ul>
                       </div>
                     )}
-                    <span className="absolute end-0 top-0 text-sm text-black flex gap-2">
-                      x <span>{item.quantity}</span>
+                    <span className="text-sm text-black font-medium mt-1 inline-block">
+                      x {item.quantity}
                     </span>
                   </div>
                 </div>
@@ -64,23 +79,24 @@ const CartItems = ({ emptyMessage }: CartItemsProps) => {
 
               <UpdateItemQuantity cartItem={item} />
 
-              <div className=" flex items-center justify-end gap-5 sm:gap-10 ">
+              <div className="flex items-center justify-end gap-5 sm:gap-10">
                 <strong className="text-black text-lg">
                   {formatCurrency(item.basePrice)}
                 </strong>
 
                 <button
+                  type="button"
                   onClick={() => removeItemFromCart(item?.id)}
-                  className="text-gray-600 transition hover:text-red-600"
+                  aria-label={`Remove ${item.name}`}
+                  className="text-gray-700 transition hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600 rounded p-1"
                 >
-                  <span className="sr-only">Remove item</span>
-
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
                     viewBox="0 0 24 24"
                     strokeWidth="1.5"
                     stroke="currentColor"
+                    aria-hidden="true"
                     className="w-6 h-6"
                   >
                     <path
@@ -95,37 +111,43 @@ const CartItems = ({ emptyMessage }: CartItemsProps) => {
           </li>
         ))}
       </ul>
-      <div className="flex flex-col justify-end gap-5 items-end mt-6">
+
+      <div
+        aria-live="polite"
+        className="flex flex-col justify-end gap-3 items-end mt-6"
+      >
         <span className="text-accent font-medium">
-          Subtotal:
+          Subtotal:{" "}
           <strong className="text-black">{formatCurrency(subtotal)}</strong>
         </span>
         <span className="text-accent font-medium">
-          Delivery:
+          Delivery:{" "}
           <strong className="text-black">{formatCurrency(deliveryFee)}</strong>
         </span>
         <span className="text-accent font-medium">
-          Total:
-          <strong className="text-black">
-            {formatCurrency(subtotal + deliveryFee)}
-          </strong>
+          Total: <strong className="text-black">{formatCurrency(total)}</strong>
         </span>
       </div>
+
       <div className="flex justify-end">
         <Link
-          href={`/checkout?amount=${formatCurrency(subtotal + deliveryFee)}`}
-          className="block mt-10 rounded-full bg-red-500 px-4 py-2 text-base text-gray-100 ring ring-offset-2 ring-red-500 transition-colors hover:bg-red-600 hover:ring-red-600"
+          href={`/checkout?amount=${formatCurrency(total)}`}
+          className="block mt-10 rounded-full bg-red-600 px-5 py-2 text-base text-white ring ring-offset-2 ring-red-600 transition-colors hover:bg-red-700 hover:ring-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
         >
           Checkout
         </Link>
       </div>
     </div>
   ) : (
-    <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-center mt-10">
+    <div
+      aria-live="polite"
+      aria-label="popular cart status"
+      className="w-full max-w-xs mx-auto py-14 text-center"
+    >
       <LottieHandler type="empty" message={emptyMessage} />
       <Link
         href="/"
-        className="p-2 mt-6 text-white rounded-md bg-red-500 block text-center"
+        className="px-4 py-2 mt-6 text-white rounded-md bg-red-600 hover:bg-red-700 transition-colors inline-block text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
       >
         Go to Home
       </Link>

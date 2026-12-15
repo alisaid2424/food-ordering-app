@@ -13,7 +13,7 @@ export const getUsers = cache(
     return users;
   },
   ["users"],
-  { revalidate: 3600 }
+  { revalidate: 3600 },
 );
 
 export const getUser = cache(
@@ -21,6 +21,6 @@ export const getUser = cache(
     const user = prisma.user.findUnique({ where: { id: userId } });
     return user;
   },
-  [`user-${crypto.randomUUID()}`],
-  { revalidate: 3600 }
+  ["get-user"],
+  { revalidate: 3600 },
 );

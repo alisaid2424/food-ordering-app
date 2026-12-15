@@ -7,20 +7,26 @@ import { getTranslations } from "next-intl/server";
 const AdminPage = async () => {
   const session = await getServerSession(authOptions);
   const t = await getTranslations("profile");
+  const title = t("title");
 
   return (
-    <main>
-      <section className="section-gap lg:w-3/4 mx-auto">
-        <div className="container">
-          <AnimatedText
-            text={t("title")}
-            className="text-red-500 text-center font-bold text-4xl italic mb-10"
-          />
+    <section
+      aria-labelledby="admin-profile-heading"
+      className="section-gap lg:w-3/4 mx-auto"
+    >
+      <div className="container">
+        <h1 id="admin-profile-heading" className="sr-only">
+          {title}
+        </h1>
 
-          {session?.user && <EditUserForm user={session.user} />}
-        </div>
-      </section>
-    </main>
+        <AnimatedText
+          text={title}
+          className="text-red-600 text-center font-bold text-4xl italic mb-10"
+        />
+
+        {session?.user && <EditUserForm user={session.user} />}
+      </div>
+    </section>
   );
 };
 

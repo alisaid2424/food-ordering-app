@@ -13,7 +13,7 @@ interface ErrorPageProps {
 const ErrorPage = ({ error, reset }: ErrorPageProps) => {
   return (
     <div className="flex items-center justify-center flex-col min-h-[calc(100vh-64px)] px-4">
-      <div className="w-full max-w-md">
+      <div className="w-full max-w-xs">
         <LottieHandler type="error" message={error.message} />
       </div>
 
@@ -26,7 +26,7 @@ const ErrorPage = ({ error, reset }: ErrorPageProps) => {
 
       <Link
         href={routes.home}
-        className="flex items-center gap-2 bg-red-500 text-white text-base rounded-full w-fit py-2 px-3 mt-7 mb-10"
+        className="flex items-center gap-2 bg-red-600 text-white text-base rounded-full w-fit py-2 px-3 mt-7 mb-10"
       >
         <HiOutlineArrowCircleLeft className="text-xl rtl:rotate-180" />
         Back to Home
