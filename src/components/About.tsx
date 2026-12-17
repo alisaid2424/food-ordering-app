@@ -14,7 +14,7 @@ const About = () => {
 
   return (
     <section className="section-gap" id={routes.about}>
-      <div className="container text-center">
+      <div className="wrapper text-center">
         <MainHeading subTitle={t("ourStory")} title={t("aboutUs")} />
 
         <div className="text-gray-600 max-w-md mx-auto mt-4 flex flex-col gap-5">

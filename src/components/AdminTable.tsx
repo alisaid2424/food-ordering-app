@@ -80,9 +80,9 @@ const AdminTable: FC<AdminTableProps> = ({
   return (
     <section
       aria-label={`table-${type}`}
-      className="section-gap lg:w-3/4 mx-auto"
+      className="section-gap lg:w-5/6 xl:w-3/4 mx-auto"
     >
-      <div className="container">
+      <div className="wrapper">
         {type !== "orders" && (
           <div className="mb-10">
             <Link

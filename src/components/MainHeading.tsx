@@ -15,7 +15,7 @@ const MainHeading = ({ title, subTitle }: MainHeadingProps) => {
 
       <AnimatedText
         text={title}
-        className="text-red-500 font-bold text-3xl sm:text-4xl italic"
+        className="text-red-700 font-bold text-3xl sm:text-4xl italic"
       />
     </>
   );

@@ -25,7 +25,7 @@ const Footer = async () => {
       aria-label={t("logo")}
       className="bg-white text-gray-800 border-t border-gray-200"
     >
-      <div className="container py-10">
+      <div className="wrapper py-10">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <Logo />

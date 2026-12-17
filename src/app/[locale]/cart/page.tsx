@@ -20,7 +20,7 @@ const CartPage = async () => {
   const t = await getTranslations("cart");
 
   return (
-    <section aria-labelledby="cart-heading" className="container section-gap">
+    <section aria-labelledby="cart-heading" className="wrapper section-gap">
       <h1
         id="cart-heading"
         className="text-red-600 text-center font-bold text-4xl italic"

@@ -15,8 +15,9 @@ const AddToCartButton = ({ item }: AddToCartButtonProps) => {
   return (
     <>
       <button
+        type="button"
         onClick={() => setOpenCartList(true)}
-        className="py-2 px-4 rounded-full bg-red-500 text-white hover:bg-red-600 transition-colors mt-7"
+        className="py-2 px-4 rounded-full bg-red-700 text-white hover:bg-red-800 transition-colors mt-7"
       >
         {trans("addToCart")}
       </button>

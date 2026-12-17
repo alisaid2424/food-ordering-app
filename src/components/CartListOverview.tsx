@@ -155,7 +155,7 @@ const CartListOverview = ({ onSetOpen, item }: CartListOverviewProps) => {
               <UpdateItemQuantity cartItem={existingItem} />
               <button
                 onClick={() => removeItemFromCart(existingItem?.id)}
-                className="w-fit h-8 bg-red-500 text-white rounded-md text-sm px-3"
+                className="w-fit h-8 bg-red-700 text-white rounded-md text-sm px-3"
               >
                 Remove
               </button>
@@ -164,7 +164,7 @@ const CartListOverview = ({ onSetOpen, item }: CartListOverviewProps) => {
             <button
               type="submit"
               onClick={handleAddToCart}
-              className="w-full h-10 bg-red-500 text-white rounded-md flex items-center 
+              className="w-full h-10 bg-red-700 text-white rounded-md flex items-center 
               justify-center gap-2"
             >
               <span>{trans("addToCart")}</span> {formatCurrency(totalPrice)}

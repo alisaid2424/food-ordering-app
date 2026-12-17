@@ -5,11 +5,12 @@ import { productWithRelations } from "@/types/product";
 
 type MenuItemProps = {
   item: productWithRelations;
+  priority?: boolean;
 };
 
-const MenuItem = ({ item }: MenuItemProps) => {
+const MenuItem = ({ item, priority = false }: MenuItemProps) => {
   return (
-    <li className="p-6 rounded-lg text-center group bg-gray-50 hover:bg-white hover:shadow-md hover:shadow-black/25 transition-all h-full flex flex-col justify-between">
+    <div className="p-6 rounded-lg text-center group bg-gray-50 hover:bg-white hover:shadow-md hover:shadow-black/25 transition-all h-full flex flex-col justify-between">
       <div>
         <div className="relative w-48 h-48 mx-auto">
           <Image
@@ -17,6 +18,8 @@ const MenuItem = ({ item }: MenuItemProps) => {
             className="object-cover rounded-full"
             alt={item.name}
             fill
+            sizes="(max-width: 640px) 80vw, (max-width: 1024px) 40vw, 25vw"
+            priority={priority}
           />
         </div>
         <div className="flex items-center justify-between gap-5 mb-4">
@@ -31,7 +34,7 @@ const MenuItem = ({ item }: MenuItemProps) => {
       </div>
 
       <AddToCartButton item={item} />
-    </li>
+    </div>
   );
 };
 

@@ -32,12 +32,12 @@ const CartItems = ({ emptyMessage }: CartItemsProps) => {
   const total = subtotal + deliveryFee;
 
   return items && items.length > 0 ? (
-    <div className="lg:w-4/6 mx-auto mt-10">
-      <ul className="space-y-4">
+    <div className="lg:w-5/6 xl:w-4/6 mx-auto mt-10">
+      <ul className="space-y-8">
         {items.map((item) => (
           <li key={item.id} className="mb-3">
             <div className="flex gap-6 justify-between flex-wrap items-center">
-              <div className="flex items-center gap-4 sm:gap-10 basis-2/3 sm:basis-2/4">
+              <div className="flex items-center gap-4 sm:gap-10 basis-full sm:basis-2/4">
                 <div className="relative w-24 h-24 shrink-0">
                   <Image
                     src={item.image}

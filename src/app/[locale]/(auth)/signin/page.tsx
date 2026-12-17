@@ -37,12 +37,12 @@ const SignInPage = async () => {
     <>
       <div
         aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-[url('/background-pizza.jpg')] bg-cover bg-center"
+        className="fixed inset-0 -z-10 bg-[url('/background-pizza.webp')] bg-cover bg-center"
       />
 
       <section
         aria-labelledby="signin-heading"
-        className="container w-full min-h-[calc(100vh-114px)] flex items-center justify-center"
+        className="wrapper w-full min-h-[calc(100vh-114px)] flex items-center justify-center"
       >
         <div className="relative z-10 bg-white bg-opacity-90 rounded-lg p-6 w-full md:w-2/3 lg:w-2/4 shadow-md">
           <h1

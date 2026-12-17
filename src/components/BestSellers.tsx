@@ -9,11 +9,11 @@ const BestSellers = async () => {
 
   return (
     <section>
-      <div className="container">
+      <div className="wrapper">
         <div className="text-center mb-7">
           <MainHeading subTitle={t("checkOut")} title={t("OurBestSellers")} />
         </div>
-        <MenuSection items={bestSellers} />
+        <MenuSection items={bestSellers} prioritizeFirstImage />
       </div>
     </section>
   );

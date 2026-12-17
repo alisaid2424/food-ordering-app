@@ -158,7 +158,7 @@ const CheckoutForm = ({ amount }: CheckoutFormProps) => {
       onSubmit={handleSubmit}
       aria-busy={isPending}
       aria-label={locale === "ar" ? "نموذج الدفع" : "Payment form"}
-      className="container w-full md:w-2/3 lg:w-2/4 flex flex-col items-center justify-center min-h-[calc(100vh-64px)] my-10"
+      className="wrapper w-full md:w-2/3 lg:w-2/4 flex flex-col items-center justify-center mx-auto min-h-[calc(100vh-64px)] my-10"
     >
       <div className="w-full">
         <PaymentElement />

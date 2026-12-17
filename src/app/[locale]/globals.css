@@ -3,11 +3,14 @@
 @tailwind utilities;
 
 @layer components {
+  .wrapper {
+    @apply px-5 md:px-10 lg:px-20 xl:px-24;
+  }
   .navLinks a {
-    @apply hover:text-red-500 duration-200 transition-colors font-semibold;
+    @apply hover:text-red-600 duration-200 transition-colors font-semibold;
   }
   .btnAuth {
-    @apply bg-red-500 cursor-pointer text-white py-2 px-3 me-7 rounded-full flex items-center justify-center text-sm font-semibold hover:bg-red-600 transition-all duration-300;
+    @apply bg-red-700 cursor-pointer text-white py-2 px-3 me-7 rounded-full flex items-center justify-center text-sm font-semibold hover:bg-red-800 transition-all duration-300;
   }
   .section-gap {
     @apply my-8 md:my-16;
@@ -34,11 +37,11 @@
   /* radio group style */
   .radio-item label::before {
     content: "";
-    @apply absolute top-1/2 start-0 -translate-y-1/2 w-5 h-5 border-2 border-red-500 rounded-full;
+    @apply absolute top-1/2 start-0 -translate-y-1/2 w-5 h-5 border-2 border-red-600 rounded-full;
   }
   .radio-item label::after {
     content: "";
-    @apply absolute start-1 top-[4px] w-3 h-3 bg-red-500 rounded-full scale-0 transition-all duration-300;
+    @apply absolute start-1 top-[4px] w-3 h-3 bg-red-600 rounded-full scale-0 transition-all duration-300;
   }
   .radio-item input[type="radio"]:checked + label::after {
     @apply scale-100;
@@ -51,11 +54,11 @@
   }
   .control-checkbox label::before {
     content: "";
-    @apply w-[18px] h-[18px] border-2 border-red-500;
+    @apply w-[18px] h-[18px] border-2 border-red-600;
   }
   .control-checkbox label::after {
     content: "✔";
-    @apply bg-red-500 text-white text-xs w-[18px] h-[18px] flex items-center justify-center scale-0 rotate-[360deg] transition-all duration-300;
+    @apply bg-red-600 text-white text-xs w-[18px] h-[18px] flex items-center justify-center scale-0 rotate-[360deg] transition-all duration-300;
   }
   .control-checkbox input[type="checkbox"]:checked + label::after {
     @apply scale-100;

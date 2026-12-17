@@ -38,7 +38,7 @@ const MenuPage = async () => {
             aria-label={category.name}
             className="section-gap"
           >
-            <div className="container text-center">
+            <div className="wrapper text-center">
               <AnimatedText
                 text={category.name}
                 className="text-red-600 font-bold text-4xl italic mb-4"

@@ -24,7 +24,7 @@ const ProfilePage = async () => {
 
   return (
     <section aria-label={t("title")} className="section-gap lg:w-3/4 mx-auto">
-      <div className="container">
+      <div className="wrapper">
         <AnimatedText
           text={t("title")}
           className="text-red-600 text-center font-bold text-4xl italic mb-10"

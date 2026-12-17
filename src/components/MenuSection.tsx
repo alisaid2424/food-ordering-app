@@ -6,9 +6,13 @@ import MotionSection from "./motion/MotionSection";
 
 type MenuSectionProps = {
   items: productWithRelations[];
+  prioritizeFirstImage?: boolean;
 };
 
-const MenuSection = ({ items }: MenuSectionProps) => {
+const MenuSection = ({
+  items,
+  prioritizeFirstImage = false,
+}: MenuSectionProps) => {
   const t = useTranslations();
   const locale = useLocale();
   const listLabel = locale === "ar" ? "قائمة المنتجات" : "Menu items";
@@ -19,9 +23,14 @@ const MenuSection = ({ items }: MenuSectionProps) => {
       className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"
     >
       {items.map((item, idx) => (
-        <MotionSection key={item.id} index={idx}>
-          <MenuItem item={item} />
-        </MotionSection>
+        <li key={item.id} className="h-full">
+          <MotionSection index={idx} className="h-full">
+            <MenuItem
+              item={item}
+              priority={prioritizeFirstImage && idx === 0}
+            />
+          </MotionSection>
+        </li>
       ))}
     </ul>
   ) : (

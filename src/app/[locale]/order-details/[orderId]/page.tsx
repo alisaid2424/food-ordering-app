@@ -47,10 +47,7 @@ const OrderDetailsPage = async ({ params }: OrderDetailsPageProps) => {
   const trans = await getTranslations();
 
   return (
-    <section
-      aria-label={`Order ${order.id}`}
-      className="container mx-auto px-4"
-    >
+    <section aria-label={`Order ${order.id}`} className="wrapper mx-auto">
       <OrderItems order={order} />
 
       <Link

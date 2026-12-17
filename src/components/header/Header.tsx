@@ -11,7 +11,7 @@ const Header = async () => {
       aria-label="Site header"
       className="flex items-center h-16 shadow-sm sticky top-0 z-30 bg-white"
     >
-      <div className="container flex items-center justify-between gap-7 w-full">
+      <div className="wrapper flex items-center justify-between gap-7 w-full">
         <Logo />
 
         <NavBar session={session} />

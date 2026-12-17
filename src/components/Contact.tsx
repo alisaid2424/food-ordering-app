@@ -7,7 +7,7 @@ const Contact = async () => {
 
   return (
     <div className="section-gap" id={routes.contact}>
-      <div className="container text-center">
+      <div className="wrapper text-center">
         <MainHeading subTitle={t("Don'tHesitate")} title={t("contactUs")} />
         <div className="mt-8">
           <a

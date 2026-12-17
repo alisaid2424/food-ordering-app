@@ -16,20 +16,18 @@ const EditUserPage = async ({ params }: EditUserPageProps) => {
   if (!user) notFound();
 
   return (
-    <main>
-      <section className="section-gap lg:w-3/4 mx-auto">
-        <div className="container">
-          <Link
-            href={`${routes.users}?pageNumber=1`}
-            className="flex items-center gap-2 mb-20 bg-red-500 text-white text-base rounded-full w-fit py-2 px-3"
-          >
-            <HiOutlineArrowCircleLeft className="text-xl" /> Back to Users
-          </Link>
+    <section className="section-gap lg:w-3/4 mx-auto">
+      <div className="wrapper">
+        <Link
+          href={`${routes.users}?pageNumber=1`}
+          className="flex items-center gap-2 mb-20 bg-red-600 text-white text-base rounded-full w-fit py-2 px-3"
+        >
+          <HiOutlineArrowCircleLeft className="text-xl" /> Back to Users
+        </Link>
 
-          <EditUserForm user={user} />
-        </div>
-      </section>
-    </main>
+        <EditUserForm user={user} />
+      </div>
+    </section>
   );
 };
 

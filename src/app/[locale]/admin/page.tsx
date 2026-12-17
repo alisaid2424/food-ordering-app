@@ -14,7 +14,7 @@ const AdminPage = async () => {
       aria-labelledby="admin-profile-heading"
       className="section-gap lg:w-3/4 mx-auto"
     >
-      <div className="container">
+      <div className="wrapper">
         <h1 id="admin-profile-heading" className="sr-only">
           {title}
         </h1>

@@ -82,8 +82,8 @@ const NavBar = ({ session }: NavBarProps) => {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={`${
-                    active ? "text-red-600" : "text-black"
-                  } hover:text-red-600 duration-200 transition-colors font-semibold ${linkFocusClass}`}
+                    active ? "text-red-700" : "text-black"
+                  } hover:text-red-700 duration-200 transition-colors font-semibold ${linkFocusClass}`}
                 >
                   {link.title}
                 </Link>
@@ -98,8 +98,8 @@ const NavBar = ({ session }: NavBarProps) => {
                 onClick={() => setToggle(false)}
                 aria-current={isAccountActive ? "page" : undefined}
                 className={`${
-                  isAccountActive ? "text-red-600" : "text-black"
-                } hover:text-red-600 duration-200 transition-colors font-semibold ${linkFocusClass}`}
+                  isAccountActive ? "text-red-700" : "text-black"
+                } hover:text-red-700 duration-200 transition-colors font-semibold ${linkFocusClass}`}
               >
                 {isAdmin ? trans("admin") : trans("profile")}
               </Link>
